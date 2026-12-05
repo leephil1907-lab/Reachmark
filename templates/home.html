@@ -9,15 +9,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{{ seo.title if seo is defined and seo.title else 'Reachmark — Find potential. Make your mark.' }}</title>
-<meta name="description" content="{{ seo.description if seo is defined and seo.description else 'Find businesses with weak websites, audit them with evidence, and send proposals backed by a Digital Opportunity Report. You approve every send.' }}">
+<meta name="description" content="{{ seo.description if seo is defined and seo.description else 'Send one URL for a free, evidence-backed website review. Reachmark measures what is getting in the way and shows the three places your site loses enquiries.' }}">
 {% if seo is defined and seo.keywords %}<meta name="keywords" content="{{ seo.keywords }}">{% endif %}
 <meta name="robots" content="{{ 'noindex,follow' if seo is defined and seo.noindex else 'index,follow' }}">
 {% if seo is defined and seo.canonical %}<link rel="canonical" href="{{ seo.canonical }}">{% endif %}
 {% if google_verifications is defined %}{% for token in google_verifications %}<meta name="google-site-verification" content="{{ token }}">{% endfor %}{% elif google_verification is defined and google_verification %}<meta name="google-site-verification" content="{{ google_verification }}">{% endif %}
 <meta name="theme-color" content="#20251f"><meta name="application-name" content="Reachmark">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Reachmark"><meta name="mobile-web-app-capable" content="yes">
-<meta property="og:type" content="website"><meta property="og:site_name" content="Reachmark"><meta property="og:locale" content="en_US"><meta property="og:title" content="{{ seo.title if seo is defined and seo.title else 'Reachmark — Find potential. Make your mark.' }}"><meta property="og:description" content="{{ seo.description if seo is defined and seo.description else 'Find businesses with weak websites, audit them with evidence, and send proposals backed by a Digital Opportunity Report. You approve every send.' }}">{% if seo is defined and seo.canonical %}<meta property="og:url" content="{{ seo.canonical }}">{% endif %}{% if seo is defined and seo.og_image %}<meta property="og:image" content="{{ seo.og_image }}"><meta property="og:image:alt" content="Reachmark"><meta name="twitter:image" content="{{ seo.og_image }}">{% endif %}
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{{ seo.title if seo is defined and seo.title else 'Reachmark — Find potential. Make your mark.' }}"><meta name="twitter:description" content="{{ seo.description if seo is defined and seo.description else 'Find businesses with weak websites, audit them with evidence, and send proposals backed by a Digital Opportunity Report. You approve every send.' }}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Reachmark"><meta property="og:locale" content="en_US"><meta property="og:title" content="{{ seo.title if seo is defined and seo.title else 'Reachmark — Find potential. Make your mark.' }}"><meta property="og:description" content="{{ seo.description if seo is defined and seo.description else 'Send one URL for a free, evidence-backed website review. Reachmark measures what is getting in the way and shows the three places your site loses enquiries.' }}">{% if seo is defined and seo.canonical %}<meta property="og:url" content="{{ seo.canonical }}">{% endif %}{% if seo is defined and seo.og_image %}<meta property="og:image" content="{{ seo.og_image }}"><meta property="og:image:alt" content="Reachmark"><meta name="twitter:image" content="{{ seo.og_image }}">{% endif %}
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{{ seo.title if seo is defined and seo.title else 'Reachmark — Find potential. Make your mark.' }}"><meta name="twitter:description" content="{{ seo.description if seo is defined and seo.description else 'Send one URL for a free, evidence-backed website review. Reachmark measures what is getting in the way and shows the three places your site loses enquiries.' }}">
 <link rel="icon" href="/static/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/static/apple-touch-icon-180.png" sizes="180x180"><link rel="manifest" href="/static/manifest.webmanifest">
 <link rel="stylesheet" href="/static/fonts.css"><link rel="stylesheet" href="/static/header.css"><link rel="stylesheet" href="/static/motion.css"><link rel="stylesheet" href="/static/xdesign.css"><link rel="stylesheet" href="/static/home-product.css">
 <script src="/static/i18n.js"></script>
@@ -42,7 +42,7 @@
             <a class="x-btn lime" href="/dashboard">{{ icon('dashboard', 18) }}<span>{{ t('home.open_dashboard') }}</span></a>
             <a class="x-btn ghost" href="/enquire">{{ icon('pen', 18) }}<span>{{ t('home.cta_project') }}</span></a>
             {% else %}
-            <a class="x-btn lime" data-magnet href="#try-url">{{ icon('scan', 18) }}<span>{{ t('home.hx_cta') }}</span></a>
+            <a class="x-btn lime" href="/review">{{ icon('scan', 18) }}<span>{{ t('home.hx_cta') }}</span></a>
             <a class="x-btn ghost" href="/sample-report">{{ icon('file-text', 18) }}<span>{{ t('home.cta_report') }}</span></a>
             {% endif %}
           </p>
@@ -128,18 +128,18 @@
   <!-- 2. Product: interactive sample report -->
   <section class="rm-workspace-preview" data-motion="fade-up" id="sample-report" aria-labelledby="rm-preview-title">
     <div class="rm-preview-intro">
-      <p class="rm-preview-eyebrow"><span class="ed-n">01 /</span> THE REACHMARK WORKSPACE</p>
+      <p class="rm-preview-eyebrow"><span class="ed-n">01 /</span> THE FREE REVIEW</p>
       <h2 id="rm-preview-title">Find the gap. See the evidence. Know what to do next.</h2>
-      <p>Explore a sample Digital Opportunity Report, then run a live check on any public website.</p>
+      <p>This is the report you get: what we read, what it means, and what to fix first. Then send one URL for your own.</p>
     </div>
     <div class="rm-preview-window" data-rm-preview>
       <header class="rm-preview-bar">
-        <div class="rm-preview-brand"><span class="rm-preview-mark rm-preview-mark--brand">{{ brand_mark(30) }}</span><span>Reachmark <small>Opportunity desk</small></span></div>
+        <div class="rm-preview-brand"><span class="rm-preview-mark rm-preview-mark--brand">{{ brand_mark(30) }}</span><span>Reachmark <small>Website review</small></span></div>
         <span class="rm-preview-state"><i aria-hidden="true"></i> Interactive preview</span>
       </header>
       <div class="rm-preview-workspace">
         <aside class="rm-preview-list" aria-label="Sample business opportunities">
-          <p class="rm-preview-list-label">EXAMPLE OPPORTUNITIES</p>
+          <p class="rm-preview-list-label">EXAMPLE REVIEWS</p>
           <button type="button" class="rm-preview-choice is-active" data-preview-select="clinic" aria-pressed="true">
             <span class="rm-preview-choice-type">Healthcare · sample</span>
             <strong>Willow Grove Dental</strong>
@@ -176,7 +176,7 @@
             <p id="rm-preview-next">Review the mobile appointment path and make the primary contact action easy to spot.</p>
           </div>
           <div class="rm-preview-actions">
-            <a class="x-btn lime" data-magnet href="#try-url">Check a real website {{ icon('arrow-down', 16) }}</a>
+            <a class="x-btn lime" href="/review">Start your free review {{ icon('arrow-right', 16) }}</a>
             <a class="rm-preview-report-link" href="/sample-report">Open sample report</a>
           </div>
         </div>
@@ -220,42 +220,15 @@
     <h2>{{ t('home.trust_h') }}</h2>
     <div class="x-trust-grid">
       <a href="/sourcing" data-motion="fade-up"><span class="x-ic">{{ icon('database', 20, 'draw') }}</span>{{ icon('arrow-up-right', 16, 'x-go') }}<b>{{ t('home.trust_src') }}</b><span>{{ t('home.trust_src_p') }}</span></a>
-      <a href="/sending" data-motion="fade-up" data-delay="90"><span class="x-ic">{{ icon('mail-check', 20, 'draw') }}</span>{{ icon('arrow-up-right', 16, 'x-go') }}<b>{{ t('home.trust_send') }}</b><span>{{ t('home.trust_send_p') }}</span></a>
-      <a href="/privacy" data-motion="fade-up" data-delay="180"><span class="x-ic">{{ icon('lock', 20, 'draw') }}</span>{{ icon('arrow-up-right', 16, 'x-go') }}<b>{{ t('home.trust_priv') }}</b><span>{{ t('home.trust_priv_p') }}</span></a>
-    </div>
-  </section>
-
-  <!-- 6. Screenshots -->
-  <section class="x-shots" aria-label="{{ t('home.shots_h') }}">
-    <div class="x-shots-head">
-      <p class="ed-k"><span class="ed-n">05 /</span> {{ t('foot.product') }}</p>
-      <h2>{{ t('home.shots_h') }}</h2>
-      <p>{{ t('home.shots_p') }}</p>
-    </div>
-    <div class="x-shots-grid">
-      <figure>
-        <img src="/static/product/ws-leads.png" alt="{{ t('home.shot_leads') }}" width="1280" height="720" loading="lazy" decoding="async">
-        <figcaption>{{ t('home.shot_leads') }}</figcaption>
-      </figure>
-      <figure>
-        <img src="/static/product/ws-report.png" alt="{{ t('home.shot_report') }}" width="1280" height="720" loading="lazy" decoding="async">
-        <figcaption>{{ t('home.shot_report') }}</figcaption>
-      </figure>
-      <figure>
-        <img src="/static/product/ws-approve.png" alt="{{ t('home.shot_approve') }}" width="1280" height="720" loading="lazy" decoding="async">
-        <figcaption>{{ t('home.shot_approve') }}</figcaption>
-      </figure>
-      <figure>
-        <img src="/static/product/ws-queue.png" alt="{{ t('home.shot_queue') }}" width="1280" height="720" loading="lazy" decoding="async">
-        <figcaption>{{ t('home.shot_queue') }}</figcaption>
-      </figure>
+      <a href="/sample-report" data-motion="fade-up" data-delay="90"><span class="x-ic">{{ icon('mail-check', 20, 'draw') }}</span>{{ icon('arrow-up-right', 16, 'x-go') }}<b>{{ t('home.trust_send') }}</b><span>{{ t('home.trust_send_p') }}</span></a>
+      <a href="/review" data-motion="fade-up" data-delay="180"><span class="x-ic">{{ icon('lock', 20, 'draw') }}</span>{{ icon('arrow-up-right', 16, 'x-go') }}<b>{{ t('home.trust_priv') }}</b><span>{{ t('home.trust_priv_p') }}</span></a>
     </div>
   </section>
 
   <!-- 7. Why Reachmark -->
   <section class="x-plain" data-motion="fade-up" aria-label="{{ t('home.moat_h') }}">
     <div class="ed-plain-head">
-      <p class="ed-k"><span class="ed-n">06 /</span> {{ t('home.moat_k') }}</p>
+      <p class="ed-k"><span class="ed-n">05 /</span> {{ t('home.moat_k') }}</p>
       <h2>{{ t('home.moat_h') }}</h2>
       <p>{{ t('home.moat_p') }}</p>
     </div>
@@ -268,7 +241,7 @@
   <!-- 8. Concept gallery -->
   <section class="x-concepts" data-motion="fade-up" aria-labelledby="x-concepts-h">
     <div class="x-concepts-head">
-      <p class="ed-k"><span class="ed-n">07 /</span> {{ t('foot.samples') }}</p>
+      <p class="ed-k"><span class="ed-n">06 /</span> {{ t('foot.samples') }}</p>
       <h2 id="x-concepts-h">{{ t('home.concepts_h') }}</h2>
       <p>{{ t('home.concepts_p') }}</p>
     </div>
@@ -309,23 +282,23 @@
   <!-- 9. Plans -->
   <section class="x-plans" id="plans-preview" aria-label="{{ t('home.price_h') }}">
     <div class="x-plans-head">
-      <p class="ed-k"><span class="ed-n">08 /</span> {{ t('nav.plans') }}</p>
+      <p class="ed-k"><span class="ed-n">07 /</span> {{ t('nav.plans') }}</p>
       <h2>{{ t('home.price_h') }}</h2>
       <p>{{ t('home.price_p') }}</p>
     </div>
     <div class="x-plans-grid">
-      <article data-motion="fade-up">{{ icon('sparkles', 20, 'x-plan-ic') }}<small>Free</small><b>$0</b><p>{{ t('home.price_free') }}</p><a href="/signup">{{ t('home.price_free_cta') }}</a></article>
-      <article data-motion="fade-up" data-delay="90">{{ icon('search', 20, 'x-plan-ic') }}<small>Starter</small><b>$19</b><p>{{ t('home.price_st') }}</p><a href="/pricing">{{ t('home.price_st_cta') }}</a></article>
-      <article class="on" data-motion="fade-up" data-delay="180">{{ icon('send', 20, 'x-plan-ic') }}<small>Pro</small><b>$59</b><p>{{ t('home.price_pro') }}</p><a href="/pricing">{{ t('home.price_pro_cta') }}</a></article>
+      <article data-motion="fade-up">{{ icon('sparkles', 20, 'x-plan-ic') }}<small>{{ t('home.plan_free_l') }}</small><b>{{ t('home.plan_free_v') }}</b><p>{{ t('home.price_free') }}</p><a href="/review">{{ t('home.price_free_cta') }}</a></article>
+      <article data-motion="fade-up" data-delay="90">{{ icon('file-text', 20, 'x-plan-ic') }}<small>{{ t('home.plan_scope_l') }}</small><b>{{ t('home.plan_scope_v') }}</b><p>{{ t('home.price_st') }}</p><a href="/enquire">{{ t('home.price_st_cta') }}</a></article>
+      <article class="on" data-motion="fade-up" data-delay="180">{{ icon('layout', 20, 'x-plan-ic') }}<small>{{ t('home.plan_build_l') }}</small><b>{{ t('home.plan_build_v') }}</b><p>{{ t('home.price_pro') }}</p><a href="/enquire">{{ t('home.price_pro_cta') }}</a></article>
     </div>
-    <p class="x-plans-note"><a href="/pricing">{{ t('home.price_all') }}</a></p>
+    <p class="x-plans-note"><a href="/review">{{ t('home.price_all') }}</a></p>
   </section>
 
   <!-- 10. Founder -->
   <section class="x-founder" data-motion="fade-up" aria-label="{{ t('home.founder_k') }}">
     <img class="x-founder-photo" src="/static/ernest-micheal.jpg" width="800" height="1296" loading="lazy" alt="{{ t('about.founder_alt') }}">
     <div class="x-founder-copy">
-      <p class="x-kicker"><span class="ed-n">09 /</span> {{ t('home.founder_k') }}</p>
+      <p class="x-kicker"><span class="ed-n">08 /</span> {{ t('home.founder_k') }}</p>
       <blockquote><p>{{ t('home.founder_q') }}</p></blockquote>
       <p class="x-founder-by"><b>Ernest Micheal</b> · {{ t('about.founder_role') }}</p>
       <a class="x-btn ghost" href="/about#founder">{{ t('home.founder_link') }}{{ icon('arrow-right', 16) }}</a>
@@ -339,11 +312,11 @@
       <h2>{{ t('home.h1a') }} <em>{{ t('home.h1b') }}</em></h2>
     </div>
     <div class="ed-paths">
-      <a class="ed-path ed-spot" href="{{ '/dashboard' if client_logged_in else '/signup' }}">
-        <span class="ed-k">{{ t('home.who_design') }}</span>
-        <b>{{ t('home.open_dashboard') if client_logged_in else t('nav.signup') }}</b>
+      <a class="ed-path ed-spot" href="/review">
+        <span class="ed-k">{{ t('home.who_review') }}</span>
+        <b>{{ t('home.hx_cta') }}</b>
         <span class="ed-path-p">{{ t('home.sub') }}</span>
-        <span class="ed-go">{{ t('home.open_dashboard') if client_logged_in else t('home.price_free_cta') }}{{ icon('arrow-up-right', 16) }}</span>
+        <span class="ed-go">{{ t('home.cta_send') }}{{ icon('arrow-up-right', 16) }}</span>
       </a>
       <a class="ed-path ed-spot" href="/enquire">
         <span class="ed-k">{{ t('home.who_need') }}</span>

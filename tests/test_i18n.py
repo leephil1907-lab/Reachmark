@@ -97,11 +97,11 @@ class FallbackTests(unittest.TestCase):
 class TemplateRenderTests(unittest.TestCase):
     def test_public_pages_switch_language(self):
         markers = {
-            'es': 'Encuentra la fuga',
-            'fr': 'Trouver la fuite',
-            'de': 'Finde das Leck',
-            'pt': 'Encontre o vazamento',
-            'zh': '找到缺口',
+            'es': 'Tu web está en silencio',
+            'fr': 'Votre site est silencieux',
+            'de': 'Ihre Website ist still',
+            'pt': 'O seu site está em silêncio',
+            'zh': '你的网站很安静',
         }
         for loc, needle in markers.items():
             home = module.app.test_client().get(f'/?lang={loc}').get_data(as_text=True)

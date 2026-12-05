@@ -19,3 +19,6 @@ uploads/
 
 # local audit screenshots/reports
 work/audit/out/
+
+# local, throwaway developer harnesses (browser probes, contrast audit)
+.tools/

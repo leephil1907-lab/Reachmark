@@ -47,11 +47,12 @@ html:not([data-theme="dark"]) :is(.stat-top,.stat-foot,p.small.muted,.notice,.br
 html:not([data-theme="dark"]) :is(.badge,.tag){color:#3f4f1c}
 html:not([data-theme="dark"]) .sidebar small{color:#a9b39c}           /* on the dark rail */
 html:not([data-theme="dark"]) .sub{color:var(--rm-text-3)}
-/* Active nav pill: lime pill, dark text (was lime text on lime = 1.0:1) */
-/* Active nav pill in light mode is the dark forest pill — light text on it */
+/* Active nav link: the editorial header paints a transparent pill with an ink
+   underline, so the label must stay ink in light mode. (It was cream on the
+   near-white header — 1.0:1, effectively invisible.) */
 html:not([data-theme="dark"]) .pub-head nav.main > a[aria-current="page"],
 html:not([data-theme="dark"]) .pub-head nav.main > a.on,
-html:not([data-theme="dark"]) .pub-head nav.main > a.active{color:#f4f8ea!important}
+html:not([data-theme="dark"]) .pub-head nav.main > a.active{color:#1c2219!important}
 html:not([data-theme="dark"]) .x-tabs button.on{color:#fff}
 /* Enquire / showcase / login small print */
 html:not([data-theme="dark"]) :is(.enquiry-faq summary,.enquiry-faq p,.enquiry-points p){color:var(--rm-text-2)}

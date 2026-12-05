@@ -1,0 +1,218 @@
+/* Reachmark readability layer — loaded last on every page that includes
+   _theme_head.html. Purpose: surfaces that were designed light-only (the glass
+   layer, the receptionist widget, footer pills) must keep readable text when
+   html[data-theme="dark"] switches the surrounding tokens. Rules here are
+   deliberately narrow and mostly scoped to the public marketing surfaces. */
+
+/* ---------------------------------------------------------------- homepage */
+
+/* Hero side card: glass ships a white gradient with no dark counterpart. */
+html[data-theme="dark"] body.rm-ed .ed-hero-side{
+  background:linear-gradient(145deg,rgba(26,34,22,.92),rgba(12,18,10,.82))!important;
+  border-color:rgba(255,255,255,.1)!important;
+  box-shadow:0 16px 42px rgba(0,0,0,.35),inset 0 1px rgba(255,255,255,.06)!important
+}
+
+/* Live audit console: KPI tiles, finding rows and the draft-email card keep a
+   paper surface from the glass layer, which turns grey under light-on-light. */
+html[data-theme="dark"] body.rm-ed .ed-kpi,
+html[data-theme="dark"] body.rm-ed .ed-rows li{
+  background:var(--ed-paper)!important;border-color:var(--ed-line)!important
+}
+html[data-theme="dark"] body.rm-ed .ed-rows li{background:transparent!important}
+html[data-theme="dark"] body.rm-ed .ed-kpi small,
+html[data-theme="dark"] body.rm-ed .ed-kpi-score em{color:var(--ed-mute)!important}
+
+/* The lime "How it works" band is a brand block: it stays lime in both themes,
+   with ink text. Glass was painting dark cards on top of it in dark mode, which
+   left dark-on-dark step copy. */
+html body.rm-ed main>section.x-pipe{background:var(--ed-lime)!important;color:var(--ed-on-lime)!important}
+html body.rm-ed main>section.x-pipe .kicker{color:var(--ed-on-lime)!important}
+html body.rm-ed main>section.x-pipe h2{color:var(--ed-on-lime)!important}
+html body.rm-ed main>section.x-pipe p{color:#26301d!important}
+html body.rm-ed main>section.x-pipe .x-step{
+  background:transparent!important;border:0!important;
+  border-bottom:1.5px solid rgba(20,26,16,.22)!important;box-shadow:none!important
+}
+html body.rm-ed main>section.x-pipe .x-step i{
+  background:var(--ed-on-lime)!important;color:var(--ed-lime)!important
+}
+html body.rm-ed main>section.x-pipe .x-step b{color:var(--ed-on-lime)!important}
+html body.rm-ed main>section.x-pipe .x-step span{color:#2f3a25!important}
+html body.rm-ed main>section.x-pipe .x-approve{
+  background:var(--ed-on-lime)!important;color:var(--ed-lime)!important
+}
+
+/* Final CTA: the deep-green band keeps glass-white cards otherwise, so the
+   light copy sat on white. Restore the translucent-on-green treatment. */
+body.rm-ed main>section.x-cta[data-ed="cta"] .ed-path{
+  background:transparent!important;border-color:rgba(213,242,104,.24)!important;box-shadow:none!important
+}
+body.rm-ed main>section.x-cta[data-ed="cta"] .ed-path:hover{background:rgba(213,242,104,.07)!important}
+body.rm-ed main>section.x-cta[data-ed="cta"] .ed-path b{color:#f3f6f1!important}
+body.rm-ed main>section.x-cta[data-ed="cta"] .ed-path .ed-k{color:var(--ed-lime)!important}
+body.rm-ed main>section.x-cta[data-ed="cta"] .ed-path .ed-path-p{color:#c3ccb9!important}
+body.rm-ed main>section.x-cta[data-ed="cta"] .ed-path .ed-go{color:var(--ed-lime)!important}
+
+/* Footer pills: site-live paints white pills on the deep-green footer while
+   editorial forces cream text. Keep the pills translucent instead. */
+#rm-foot a.rm-pill{
+  background:rgba(255,255,255,.06)!important;color:#eef3e8!important;
+  border-color:rgba(255,255,255,.16)!important
+}
+#rm-foot a.rm-pill:hover{background:rgba(213,242,104,.12)!important;border-color:rgba(213,242,104,.6)!important;color:var(--ed-lime)!important}
+#rm-foot a.rm-pill.rm-pill-wa:hover{background:#25D366!important;border-color:#25D366!important;color:#fff!important}
+#rm-foot a.rm-pill .rm-pill-wa svg{color:#3ddc84}
+
+/* Command palette hint text: 3.2:1 on white in light mode, and the grey stays
+   fixed in dark mode. */
+html:not([data-theme="dark"]) .x-cmd-box a span{color:#5f6b58}
+html[data-theme="dark"] .x-cmd-box a span{color:#a8b49c}
+
+/* ------------------------------------------------------ receptionist widget */
+
+/* The widget is intentionally a light card with a dark header. Under the dark
+   theme the page tokens forced light text into its white log, so make the
+   whole card theme-aware instead. */
+html:not([data-theme="dark"]) .rm-head b{color:#F5F5EF}
+html:not([data-theme="dark"]) .rm-note{color:#5c6a4d}
+html:not([data-theme="dark"]) .rm-note-sep{color:#6b7860}
+
+html[data-theme="dark"] .rm-panel{
+  background:#141b12!important;border-color:rgba(255,255,255,.14)!important;color:#eef3e8!important
+}
+html[data-theme="dark"] .rm-panel .rm-head{background:#0d120b!important;color:#F5F5EF!important}
+html[data-theme="dark"] .rm-panel .rm-head b{color:#F5F5EF!important}
+html[data-theme="dark"] .rm-panel .rm-head small{color:#b6c2a8!important}
+html[data-theme="dark"] .rm-panel .rm-log{background:#0f150d!important}
+html[data-theme="dark"] .rm-panel .rm-msg.assistant{
+  background:#1c2717!important;border-color:#2a3822!important;color:#e6efdc!important
+}
+html[data-theme="dark"] .rm-panel .rm-msg.note{
+  background:transparent!important;border-color:#33422a!important;color:#b6c2a8!important
+}
+html[data-theme="dark"] .rm-panel .rm-msg.error{
+  background:rgba(255,143,134,.12)!important;border-color:rgba(255,143,134,.35)!important;color:#ffb3aa!important
+}
+html[data-theme="dark"] .rm-panel .rm-form{
+  background:#141b12!important;border-top-color:rgba(255,255,255,.08)!important
+}
+html[data-theme="dark"] .rm-panel .rm-form input:not(.rm-hp){
+  background:#0f150d!important;color:#eef3e8!important;border-color:#2c3825!important;
+  -webkit-text-fill-color:#eef3e8!important;caret-color:#eef3e8
+}
+html[data-theme="dark"] .rm-panel .rm-form input:not(.rm-hp)::placeholder{color:#9aa891!important}
+html[data-theme="dark"] .rm-panel .rm-voice{
+  background:#1a2317!important;color:#eef3e8!important;border-color:#2c3825!important
+}
+html[data-theme="dark"] .rm-panel .rm-note{
+  background:#141b12!important;color:#b6c2a8!important
+}
+html[data-theme="dark"] .rm-panel .rm-note a,
+html[data-theme="dark"] .rm-panel .rm-note .rm-whatsapp-link{color:#d5f268!important}
+html[data-theme="dark"] .rm-panel .rm-note-sep{color:#93a186!important}
+
+/* Draft-email card: editorial paints it deep green with cream text in both
+   themes; glass was leaving a near-white panel underneath that copy. */
+body.rm-ed .ed-out{background:#141a10!important;color:#eef3e8!important;border-color:rgba(213,242,104,.18)!important}
+html[data-theme="dark"] body.rm-ed .ed-out{background:#0a0e08!important}
+body.rm-ed .ed-out b{color:#eef3e8!important}
+body.rm-ed .ed-out small{color:#a9b49d!important}
+
+/* Section index numbers ("02 /") are a light-mode olive that disappears on the
+   dark page background. */
+html[data-theme="dark"] body.rm-ed .ed-n{color:var(--ed-mute)!important}
+html[data-theme="dark"] body.rm-ed #try-url .ed-k .ed-n{color:var(--ed-mute)!important}
+
+/* ------------------------------------------------- shared dark marketing bands */
+
+/* reachmark-glass.css forces every marketing heading to the light-mode ink.
+   On bands that are deliberately dark, that produced ink on ink. */
+html:not([data-theme="dark"]) .x-site:not(.rm-ed) main :is(.x-pipe,.rv-final,.rv-card-hot) :is(h1,h2,h3,h4){
+  color:#f3f6f1!important
+}
+html:not([data-theme="dark"]) .x-site:not(.rm-ed) main .x-pipe :is(.kicker,.ed-k){
+  color:var(--ed-lime)!important
+}
+html:not([data-theme="dark"]) .x-site:not(.rm-ed) main .x-pipe .x-step{
+  background:transparent!important;border-color:rgba(255,255,255,.14)!important;box-shadow:none!important
+}
+html:not([data-theme="dark"]) .x-site:not(.rm-ed) main .x-pipe .x-step b{color:#f3f6f1!important}
+html:not([data-theme="dark"]) .x-site:not(.rm-ed) main .x-pipe .x-step span{color:#c3ccb9!important}
+html:not([data-theme="dark"]) .x-site:not(.rm-ed) main .x-pipe > div > p{color:#c3ccb9!important}
+
+/* ------------------------------------------------------------- review funnel */
+
+/* The highlighted offer card is deep green in both themes. */
+html .x-site main .rv-card-hot{background:#20251f!important;color:#eef3e8!important}
+html .x-site main .rv-card-hot :is(h1,h2,h3,h4,b,strong){color:#f3f6f1!important}
+html .x-site main .rv-card-hot :is(p,li,span,small){color:#c3ccb9!important}
+html .x-site main .rv-card-hot .rv-k{color:var(--rv-lime,#d5f268)!important}
+html .x-site main .rv-final :is(p,.x-kicker){color:#c3ccb9!important}
+html:not([data-theme="dark"]) .x-site main .rv-final :is(h1,h2,h3){color:#f3f6f1!important}
+
+/* The report preview is a paper sheet: keep it paper and keep its ink dark,
+   whichever theme the surrounding page uses. */
+html:not([data-theme="dark"]) .rv-paper :is(small,em){color:#5c6358!important}
+html[data-theme="dark"] .rv-paper{background:#fbf8f0!important;border-color:#e6e2d6!important}
+html[data-theme="dark"] .rv-paper :is(h1,h2,h3,h4,p,strong,b,em,small,span,li){color:#20251f!important}
+html[data-theme="dark"] .rv-paper :is(small,em){color:#5c6358!important}
+html[data-theme="dark"] .rv-paper .rv-st{color:#fff!important}
+html[data-theme="dark"] .rv-details summary{color:#eef3e8!important}
+html[data-theme="dark"] .rv-scheme,
+html[data-theme="dark"] .rv-steps li>span,
+html[data-theme="dark"] .rv-what-grid .rv-n{color:#a2ad96!important}
+html[data-theme="dark"] .rv-hero h1 em{color:var(--rv-lime,#d5f268)!important}
+
+/* ------------------------------------------------------------ sample report */
+
+/* The report sheet is a printed page. Under the dark theme the page tokens
+   turned its copy cream while the sheet stayed white; keep the sheet paper
+   with dark ink, and let the chrome around it follow the theme. */
+html[data-theme="dark"] .oe-sheet{background:#fffdf8!important;color:#20251f!important;border-color:#e6e2d6!important}
+html[data-theme="dark"] .oe-sheet :is(h1,h2,h3,h4,p,li,strong,b,em,small,span){color:#20251f!important}
+html[data-theme="dark"] .oe-sheet :is(small,em){color:#5c6358!important}
+
+/* --------------------------------------------------------------- enquire etc */
+
+html:not([data-theme="dark"]) .rm-head small{color:#a9b894!important}
+html:not([data-theme="dark"]) .enquiry-form-shell select option{color:#3f4f2c!important}
+.enquiry-success .enquiry-reference{color:#3f5522!important}
+html:not([data-theme="dark"]) .hero-overlay .overlay-copy p{color:#4f5d42!important}
+
+/* ------------------------------------------------ remaining page-level fixes */
+
+/* Review paper: the "Digital Opportunity Report" label is 4.04:1 on paper. */
+.rv-paper .rv-paper-head > span{color:#5c6358!important}
+
+/* Status chips are coloured pills with white numerals in both themes. */
+.rv-paper .rv-st{color:#fff!important}
+.rv-paper .rv-st-bad{background:#b42318!important}
+.rv-paper .rv-st-warn{background:#8a5a10!important}
+.rv-paper .rv-st-ok{background:#2f7a45!important}
+
+/* Pricing: "/ month" suffix was 3.73:1. */
+html:not([data-theme="dark"]) main.wrap .card .price small{color:#5a6650!important}
+
+/* About: italic emphasis on the founder headline was an olive that vanished
+   against the dark page. */
+html[data-theme="dark"] .about-founder h2 em{color:var(--ed-lime,#d5f268)!important}
+
+/* Sample report chrome (outside the paper sheet). */
+html[data-theme="dark"] .oe-top,
+html[data-theme="dark"] .oe-top span,
+html[data-theme="dark"] .oe-foot,
+html[data-theme="dark"] .oe-foot span{color:#a2ad96!important}
+
+/* Reviews: empty rating stars need 3:1 against the form. */
+html:not([data-theme="dark"]) .review-form .star-input button{color:#6f7a62!important}
+
+/* Google review callout: it keeps a light panel while the dark theme turns its
+   copy cream, and its lime buttons inherited lime text. */
+html[data-theme="dark"] .google-review-panel{
+  background:var(--rm-surface-2,#1b2418)!important;border-color:var(--rm-line,rgba(213,242,104,.16))!important
+}
+html[data-theme="dark"] .google-review-panel :is(h2,h3){color:#eef3e8!important}
+html[data-theme="dark"] .google-review-panel p{color:#c3ccb9!important}
+html[data-theme="dark"] .google-review-actions a{background:var(--rm-lime,#d5f268)!important;color:#141a10!important}
+html[data-theme="dark"] .google-review-actions a span{color:#141a10!important}
