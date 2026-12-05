@@ -63,6 +63,42 @@
       <p>Observed page details are evidence; proposed fixes and outreach wording are recommendations. Review both before use.</p>
     </section>
 
+    {% set capture = report.evidence.capture if report.evidence is mapping and report.evidence.capture else None %}
+    {% if capture and capture.browser_capture and (capture.desktop or capture.mobile) %}
+    <section class="oe-capture" aria-labelledby="capture-title">
+      <p class="oe-kicker">{{ t('doc.evidence_visual') }}</p>
+      <h2 id="capture-title">{{ t('doc.rendered') }}</h2>
+      <div class="oe-shots">
+        {% if capture.desktop %}
+        <figure>
+          <a href="{{ capture.desktop }}" target="_blank" rel="noopener"><img src="{{ capture.desktop }}" alt="Desktop rendering of {{ lead.name or 'the listed website' }}" loading="lazy" decoding="async"></a>
+          <figcaption>{{ t('doc.shot_desktop') }}</figcaption>
+        </figure>
+        {% endif %}
+        {% if capture.mobile %}
+        <figure class="oe-shot-mobile">
+          <a href="{{ capture.mobile }}" target="_blank" rel="noopener"><img src="{{ capture.mobile }}" alt="Mobile rendering of {{ lead.name or 'the listed website' }}" loading="lazy" decoding="async"></a>
+          <figcaption>{{ t('doc.shot_mobile') }}</figcaption>
+        </figure>
+        {% endif %}
+      </div>
+      <p class="oe-note">{{ t('doc.shot_note', at=capture.captured_at or '') }}</p>
+      {% set pages = capture.metrics.pages if capture.metrics is mapping and capture.metrics.pages else [] %}
+      {% if pages %}
+      <details class="oe-pages">
+        <summary>{{ t('doc.pages_checked', n=pages | length) }}</summary>
+        <ul>
+          {% for page in pages %}
+          <li><b>{{ page.title or page.url }}</b> — {{ page.url }}{% if page.ok %} · {{ page.words }} words · {{ page.forms }} form{% if page.forms != 1 %}s{% endif %}{% else %} · not readable at check time{% endif %}</li>
+          {% endfor %}
+        </ul>
+      </details>
+      {% endif %}
+    </section>
+    {% elif capture and not capture.browser_capture %}
+    <p class="oe-note oe-capture-missing">{{ t('doc.shot_unavailable') }}</p>
+    {% endif %}
+
     <ol class="oe-asset">
       <li>
         <span class="oe-n">{{ t('doc.n1') }}</span>
@@ -110,15 +146,21 @@
         <ol class="oe-leaks">
           {% for leak in report.leaks %}
           <li>
-            <h3>{{ leak.title }}</h3>
+            <div class="oe-leak-head">
+              <h3>{{ leak.title }}</h3>
+              {% if leak.severity %}<span class="oe-tag oe-tag-{{ leak.severity|lower }}">{{ leak.severity }}</span>{% endif %}
+            </div>
             <p>{{ leak.leak }}</p>
             {% if leak.reason and leak.reason != leak.leak %}
             <p class="oe-evidence"><span>Evidence detail</span>{{ leak.reason }}</p>
             {% endif %}
             {% if leak.fix %}
-            <p class="oe-fix"><span>Recommended fix</span>{{ leak.fix }}</p>
+            <div class="oe-beforeafter">
+              <div><small>{{ t('doc.before') }}</small><p>{{ leak.reason or leak.leak }}</p></div>
+              <div><small>{{ t('doc.after') }}</small><p>{{ leak.fix }}</p></div>
+            </div>
             {% endif %}
-            <small>Source: {{ leak.source }}</small>
+            <small>Source: {{ leak.source }}{% if leak.effort %} · {{ t('doc.effort') }}: {{ leak.effort }}{% endif %}</small>
           </li>
           {% endfor %}
         </ol>

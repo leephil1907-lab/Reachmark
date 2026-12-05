@@ -63,6 +63,20 @@ class MagicLinkTests(unittest.TestCase):
         self.assertEqual(unknown.json["message"], known.json["message"])
         self.assertEqual(self.send.call_count, 1)
 
+    def test_magic_link_returns_to_a_safe_portal_path(self):
+        self.add_user()
+        self.client.post('/api/auth/magic-link', json={'email': 'person@example.test',
+                                                       'next': '/portal/proposals/tok-1'})
+        link = self.send.call_args.kwargs['cta_url']
+        self.assertIn('next=%2Fportal%2Fproposals%2Ftok-1', link)
+        token = link.split('/magic-link/', 1)[1].split('?', 1)[0]
+        page = self.client.get('/magic-link/' + token + '?next=/portal/proposals/tok-1')
+        import re
+        csrf = re.search(r'name="csrf" value="([^"]+)"', page.get_data(as_text=True)).group(1)
+        confirmed = self.client.post('/magic-link/' + token, data={'csrf': csrf})
+        self.assertEqual(confirmed.status_code, 302)
+        self.assertEqual(confirmed.headers['Location'], '/portal/proposals/tok-1')
+
     def test_link_requires_confirmation_and_is_single_use(self):
         self.add_user()
         self.client.post("/api/auth/magic-link", json={"email": "person@example.test"})

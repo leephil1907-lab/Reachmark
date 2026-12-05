@@ -20,6 +20,7 @@ except Exception:  # pragma: no cover
 
 from web.services import audit_website
 from web.web_probe import observe, gaps_from
+from web.audit_engine import capture_evidence, ensure_tables as ensure_evidence_table
 
 
 def ensure_tables(db):
@@ -63,6 +64,12 @@ def audit_lead(ctx, lead):
     observations = observe(website) if website and listing.get('status') == 'HAS_WEBSITE' else {
         'ok': False, 'reason': listing.get('reason'), 'signals': {}, 'final_url': website, 'status': listing.get('http_code'),
         'https': website.startswith('https://'), 'ms': None, 'bytes': 0, 'headers': {}, 'robots': {}, 'fetched_at': ctx.now()}
+    if observations.get('ok'):
+        try:
+            ensure_evidence_table(ctx.db)
+            observations['evidence'] = capture_evidence(ctx.db, lead, observations, ctx.now())
+        except Exception as exc:  # evidence is additive; never lose the HTTP audit for a capture failure
+            observations['evidence'] = {'available': False, 'reason': f'Evidence capture skipped ({type(exc).__name__}).'}
     return _store_audit(ctx, lead, website, listing, observations)
 
 

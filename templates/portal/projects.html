@@ -1,0 +1,39 @@
+{% extends 'portal/base.html' %}
+{% block content %}
+<p class="portal-kicker">Delivery</p>
+<h1>Projects</h1>
+<p class="portal-lede">A project opens only after you accept a proposal. The stage below is the workspace record, not a verbal update.</p>
+
+{% if projects %}
+<div class="portal-grid" style="gap:14px">
+  {% for project in projects %}
+  <article class="portal-card">
+    <div class="portal-split">
+      <div>
+        <p class="portal-kicker" style="margin-bottom:4px">{{ project.business }}</p>
+        <h2 style="margin-bottom:6px">{{ project.title }}</h2>
+        <p class="portal-muted" style="margin:0">{{ project.next_action or 'No next action recorded.' }} · updated {{ project.updated[:10] }}</p>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <span class="portal-chip {% if project.stage == 'Delivered' %}good{% else %}warn{% endif %}">{{ project.stage }}</span>
+        <a class="portal-btn small" href="/portal/projects/{{ project.id }}">Open project</a>
+      </div>
+    </div>
+    {% if project.due_date or open_by_project.get(project.id) %}
+    <hr class="portal-hr">
+    <p class="portal-note" style="margin:0">
+      {% if project.due_date %}Target date {{ project.due_date }}.{% endif %}
+      {% if open_by_project.get(project.id) %}Open invoice {{ open_by_project[project.id].number }} · {{ money(open_by_project[project.id].total_minor, open_by_project[project.id].currency) }}.{% endif %}
+    </p>
+    {% endif %}
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<section class="portal-empty">
+  <h3>No project open</h3>
+  <p>When you accept a proposal, a project appears here with the agreed scope and the next action.</p>
+  <a class="portal-link" href="/portal/proposals">Review proposals</a>
+</section>
+{% endif %}
+{% endblock %}

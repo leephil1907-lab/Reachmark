@@ -91,8 +91,14 @@ def observe(url, max_bytes=65536, timeout=12, respect_robots=True, verify_links=
         result['status'] = response.status_code
         result['final_url'] = str(response.url)
         result['https'] = str(response.url).startswith('https://')
-        result['headers'] = {k.lower(): v[:300] for k, v in response.headers.items()
-                             if k.lower() in ('content-type', 'server', 'last-modified', 'cache-control', 'x-powered-by')}
+        result['headers'] = {
+            k.lower(): v[:300] for k, v in response.headers.items()
+            if k.lower() in (
+                'content-type', 'server', 'last-modified', 'cache-control', 'x-powered-by',
+                'strict-transport-security', 'content-security-policy', 'x-frame-options',
+                'x-content-type-options', 'referrer-policy', 'permissions-policy',
+            )
+        }
         if response.status_code in (401, 403, 429):
             result['reason'] = f'HTTP {response.status_code}: the site blocked this check. Inconclusive, not a fault.'
             return result
@@ -176,6 +182,27 @@ def observe(url, max_bytes=65536, timeout=12, respect_robots=True, verify_links=
         'has_form': bool(signals['form_count']),
         'has_booking_or_whatsapp': bool(signals['has_booking_link'] or re.search(r'(?i)(wa\.me/|whatsapp)', html)),
     })
+    try:
+        import urllib.parse
+        base_host = urllib.parse.urlparse(result['final_url'] or target).netloc.lower()
+        candidates, seen = [], set()
+        for ref in re.findall(r'(?i)href=["\']([^"\'#>]+)', html):
+            if ref.lower().startswith(('javascript:', 'mailto:', 'tel:', 'data:')):
+                continue
+            absolute = urllib.parse.urljoin(result['final_url'] or target, ref.split('#')[0])
+            parsed = urllib.parse.urlparse(absolute)
+            if parsed.netloc.lower() != base_host or not absolute.lower().startswith(('http://', 'https://')):
+                continue
+            if absolute in seen:
+                continue
+            seen.add(absolute)
+            path = (parsed.path or '/').lower()
+            score = sum(1 for word in ('contact', 'about', 'service', 'pricing', 'book', 'enquir', 'quote') if word in path)
+            candidates.append((score, absolute))
+        candidates.sort(key=lambda item: (-item[0], item[1]))
+        signals['internal_links'] = [url for _score, url in candidates[:8]]
+    except Exception:
+        signals['internal_links'] = []
     result['signals'] = signals
     result['link_check'] = (check_links(html, result['final_url']) if verify_links
                             else {'checked': 0, 'broken': [], 'skipped': 0})
@@ -275,6 +302,13 @@ def gaps_from(observations, lead):
         ('server_disclosure', 1, 'The server advertises its software in response headers.'),
         ('no_analytics_seen', 1, 'No common analytics snippet found on the page read — visits may go unmeasured.'),
         ('broken_links', 2, 'Sampled on-site links failed at check time.'),
+        ('missing_csp', 2, 'The response has no Content-Security-Policy.'),
+        ('weak_security_headers', 1, 'HTTPS hardening headers are missing (HSTS, framing, no-sniff or referrer policy).'),
+        ('mobile_horizontal_overflow', 2, 'The rendered mobile page is wider than the screen.'),
+        ('small_tap_targets', 2, 'Rendered mobile tap targets are below the 44px guideline.'),
+        ('form_fields_unlabeled', 1, 'Rendered form fields have no accessible label.'),
+        ('form_without_submit', 2, 'A rendered form has no visible submit control.'),
+        ('slow_render', 2, 'The rendered mobile page took over four seconds to load.'),
     ]
     found, sources, reasons, evidence = [], {}, {}, {}
     status = (lead.get('audit_status') or '').upper()
@@ -310,6 +344,54 @@ def gaps_from(observations, lead):
             found.append('no_viewport')
         if (observations.get('ms') or 0) > 2500:
             found.append('slow_first_byte')
+        capture = observations.get('evidence') or {}
+        checks = capture.get('checks') or {}
+        security = capture.get('security') or {}
+        if security:
+            if not checks.get('csp'):
+                found.append('missing_csp')
+                reasons['missing_csp'] = (
+                    'No Content-Security-Policy header was sent — third-party scripts can run with full access '
+                    'to the page and its forms.')
+            missing = []
+            if observations.get('https') and not checks.get('hsts'):
+                missing.append('HSTS')
+            if not checks.get('frame_protection'):
+                missing.append('frame protection')
+            if not checks.get('no_sniff'):
+                missing.append('X-Content-Type-Options')
+            if not checks.get('referrer_policy'):
+                missing.append('Referrer-Policy')
+            if missing:
+                found.append('weak_security_headers')
+                reasons['weak_security_headers'] = (
+                    'Missing response hardening: ' + ', '.join(missing) +
+                    '. These headers cost nothing at the edge and reduce clickjacking, MIME-sniffing and referrer leakage.')
+        if checks.get('browser_capture'):
+            overflow = int(checks.get('horizontal_overflow_px') or 0)
+            if overflow > 8:
+                found.append('mobile_horizontal_overflow')
+                reasons['mobile_horizontal_overflow'] = (
+                    f'The rendered 390px mobile page is {overflow}px wider than the screen — visitors must pan '
+                    'sideways to read the offer or reach a button.')
+            taps = int(checks.get('small_tap_count') or 0)
+            if taps:
+                found.append('small_tap_targets')
+                reasons['small_tap_targets'] = (
+                    f'{taps} rendered mobile link(s) or button(s) are smaller than 44×44px — missed taps lose enquiries.')
+            unlabeled = int(checks.get('unlabeled_field_count') or 0)
+            if unlabeled:
+                found.append('form_fields_unlabeled')
+                reasons['form_fields_unlabeled'] = (
+                    f'{unlabeled} rendered form field(s) have no label, aria-label or aria-labelledby — '
+                    'screen-reader users cannot tell what to type.')
+            if int(checks.get('forms_without_submit') or 0):
+                found.append('form_without_submit')
+            load_ms = int(checks.get('load_ms') or 0)
+            if load_ms > 4000:
+                found.append('slow_render')
+                reasons['slow_render'] = (
+                    f'The rendered mobile page finished loading in {load_ms / 1000:.1f}s — over the four-second mark.')
         # Cookie/JS shells make thin-copy and missing-form look like the whole site. Don't pile those on.
         if not wall:
             words = signals.get('visible_words') or signals.get('word_count') or 0

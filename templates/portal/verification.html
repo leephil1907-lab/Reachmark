@@ -1,0 +1,82 @@
+{% extends 'portal/base.html' %}
+{% block content %}
+<p class="portal-kicker">Proof</p>
+<h1>Verification</h1>
+<p class="portal-lede">What was actually checked, when, and what changed. A check that could not run is shown as unavailable — it is never turned into a finding.</p>
+
+{% if projects %}
+<section aria-labelledby="delivery-title" style="margin-bottom:28px">
+  <h2 id="delivery-title">Delivery status</h2>
+  <ul class="portal-list">
+    {% for project in projects %}
+    <li><a class="portal-row" href="/portal/projects/{{ project.id }}">
+      <span><b>{{ project.title }}</b><span>{{ project.next_action or 'No next action recorded.' }} · updated {{ project.updated[:10] }}</span></span>
+      <span class="portal-chip {% if project.stage == 'Delivered' %}good{% else %}warn{% endif %}">{{ project.stage }}</span>
+    </a></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<section aria-labelledby="checks-title">
+  <h2 id="checks-title">Website checks</h2>
+  {% if evidence %}
+  <div class="portal-grid" style="gap:14px">
+    {% for e in evidence %}
+    <article class="portal-card">
+      <div class="portal-split">
+        <div>
+          <p class="portal-kicker" style="margin-bottom:4px">{{ e.url }}</p>
+          <h3 style="margin-bottom:4px">Checked {{ e.captured_at[:16] }}</h3>
+          <p class="portal-muted" style="margin:0">
+            {% if e.checks.browser_capture %}Rendered in a real browser at desktop and mobile widths.{% else %}HTTP evidence only — browser rendering was unavailable for this check.{% endif %}
+          </p>
+        </div>
+        <span class="portal-chip {% if e.checks.https %}good{% else %}bad{% endif %}">{% if e.checks.https %}HTTPS{% else %}No TLS{% endif %}</span>
+      </div>
+
+      {% if e.checks.browser_capture and (e.desktop or e.mobile) %}
+      <div class="portal-shots" style="margin-top:16px">
+        {% if e.desktop %}<figure><a href="{{ e.desktop }}" target="_blank" rel="noopener"><img src="{{ e.desktop }}" alt="Desktop rendering of {{ e.url }}" loading="lazy"></a><figcaption>Desktop · 1440px</figcaption></figure>{% endif %}
+        {% if e.mobile %}<figure><a href="{{ e.mobile }}" target="_blank" rel="noopener"><img src="{{ e.mobile }}" alt="Mobile rendering of {{ e.url }}" loading="lazy"></a><figcaption>Mobile · 390px</figcaption></figure>{% endif %}
+      </div>
+      {% endif %}
+
+      <div class="portal-checks">
+        <div><span>Mobile overflow</span><b>{{ e.checks.horizontal_overflow_px | default(0) }} px</b></div>
+        <div><span>Small tap targets</span><b>{{ e.checks.small_tap_count | default(0) }}</b></div>
+        <div><span>Unlabelled fields</span><b>{{ e.checks.unlabeled_field_count | default(0) }}</b></div>
+        <div><span>Mobile load</span><b>{{ e.checks.load_ms | default(0) }} ms</b></div>
+        <div><span>HSTS</span><b>{% if e.checks.hsts %}Present{% else %}Missing{% endif %}</b></div>
+        <div><span>CSP</span><b>{% if e.checks.csp %}Present{% else %}Missing{% endif %}</b></div>
+        <div><span>Frame protection</span><b>{% if e.checks.frame_protection %}Present{% else %}Missing{% endif %}</b></div>
+        <div><span>Referrer policy</span><b>{% if e.checks.referrer_policy %}Present{% else %}Missing{% endif %}</b></div>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <section class="portal-empty">
+    <h3>No rendered evidence yet</h3>
+    <p>The next live check will store screenshots, layout measurements and security headers here when the checker can render the page.</p>
+  </section>
+  {% endif %}
+</section>
+
+{% if audits %}
+<section style="margin-top:28px" aria-labelledby="findings-title">
+  <h2 id="findings-title">Latest stored findings</h2>
+  <div class="portal-timeline">
+    {% for a in audits[:4] %}
+    <article class="{% if a.status == 'LIVE' %}ok{% endif %}">
+      <b>{{ a.url }} · {{ a.status }}</b>
+      <small>{{ a.created[:19] }} · gap score {{ a.gaps.score | default('—') }} · {{ a.gaps.gaps | length if a.gaps.gaps else 0 }} finding{% if a.gaps.gaps and a.gaps.gaps | length != 1 %}s{% endif %}</small>
+      {% if a.gaps.gaps %}
+      <p class="portal-note" style="margin:6px 0 0">{{ a.gaps.gaps[0].reason }}</p>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

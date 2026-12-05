@@ -1,0 +1,113 @@
+{% extends 'portal/base.html' %}
+{% block content %}
+<p class="portal-kicker">Proposal · {{ proposal.created[:10] }}</p>
+<h1>{{ proposal.body.title or 'Draft proposal' }}</h1>
+<p class="portal-lede">
+  Prepared for {{ lead.name or client.name }}. Every problem below was observed on your listing or a measured page check.
+  The package you select is what gets recorded — not a verbal estimate.
+</p>
+
+{% if error %}
+<div class="portal-alert bad" role="alert">
+  {% if error == 'consent' %}Tick the consent box to record what you are accepting.
+  {% elif error == 'package' %}Choose one of the packages shown.
+  {% elif error == 'create' %}The acceptance could not be opened. Nothing was recorded — please send a message and we will fix it.
+  {% else %}Please check the form and try again.{% endif %}
+</div>
+{% endif %}
+
+{% if acceptance %}
+<div class="portal-alert good" role="status">
+  <b>Accepted {{ acceptance.created[:10] }}.</b> {{ acceptance.package_name }} · {{ money(acceptance.amount_minor, acceptance.currency) }}.
+  Consent version {{ acceptance.consent_version }}{% if acceptance.scope_hash %}; scope hash {{ acceptance.scope_hash[:16] }}…{% endif %}.
+  The contract remains a draft until it is signed.
+</div>
+{% endif %}
+
+<div class="portal-grid two">
+  <section class="portal-card portal-prose" aria-labelledby="problem-title">
+    <p class="portal-kicker">Observed</p>
+    <h2 id="problem-title">What the check found</h2>
+    {% if proposal.body.problems %}
+    <ul>
+      {% for item in proposal.body.problems[:6] %}
+      <li><b>{{ item.title }}</b><br>{{ item.leak }}{% if item.source %} <span class="portal-muted">({{ item.source }})</span>{% endif %}</li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="portal-muted">No commercial gap was recorded, so this proposal does not invent one.</p>
+    {% endif %}
+  </section>
+  <section class="portal-card" aria-labelledby="solution-title">
+    <p class="portal-kicker">Proposed</p>
+    <h2 id="solution-title">{{ proposal.body.solution.name or 'Implementation' }}</h2>
+    <p>{{ proposal.body.solution.why }}</p>
+    {% if proposal.body.solution.note %}<p class="portal-note">{{ proposal.body.solution.note }}</p>{% endif %}
+    {% if proposal.body.objectives %}
+    <hr class="portal-hr">
+    <h3>What we will measure</h3>
+    <ul class="portal-prose" style="padding-left:20px;margin:0">
+      {% for line in proposal.body.objectives %}<li>{{ line }}</li>{% endfor %}
+    </ul>
+    {% endif %}
+  </section>
+</div>
+
+<section style="margin-top:30px" aria-labelledby="packages-title">
+  <p class="portal-kicker">Scope</p>
+  <h2 id="packages-title">Choose the package you accept</h2>
+  <p class="portal-note">Prices come from the Reachmark price book. “Not priced” means a number must be agreed separately; acceptance still records your consent to the scope.</p>
+
+  <form method="post" action="/portal/proposals/{{ proposal.token }}/accept" class="portal-form" style="max-width:none;margin-top:10px">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% if packages %}
+    <div class="portal-packages" role="radiogroup" aria-labelledby="packages-title">
+      {% for pack in packages %}
+      <label class="portal-pack">
+        <input type="radio" name="package_id" value="{{ pack.id }}" {% if acceptance and acceptance.package_id == pack.id %}disabled{% elif loop.first and not acceptance %}checked{% endif %} required>
+        <span>
+          <strong>{{ pack.name }}</strong>
+          {% if pack.why %}<p>{{ pack.why }}</p>{% endif %}
+          {% if pack.includes %}<p class="portal-muted">{{ pack.includes | join(' · ') }}</p>{% endif %}
+          {% if pack.caution %}<p class="portal-muted">{{ pack.caution }}</p>{% endif %}
+        </span>
+        <span class="price">{{ money(pack.amount, currency) }}</span>
+      </label>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="portal-empty">
+      <p style="margin:0">This proposal has no package attached. Send a message and Reachmark will add the scope and price before you accept anything.</p>
+    </div>
+    {% endif %}
+
+    <div class="portal-consent">
+      <input type="checkbox" id="consent" name="consent" value="yes" required {% if acceptance %}disabled{% endif %}>
+      <label for="consent">
+        {{ consent_text }}
+        <span class="portal-muted" style="display:block;margin-top:6px">Consent version {{ consent_version }} · recorded with your name, email, timestamp, IP address and browser.</span>
+      </label>
+    </div>
+
+    {% if acceptance %}
+    <div>
+      <a class="portal-btn ghost" href="/portal/projects">See the project</a>
+    </div>
+    {% else %}
+    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+      <button class="portal-btn lime" type="submit" {% if not packages %}disabled{% endif %}>Accept this package</button>
+      <span class="portal-note" style="margin:0">Nothing is charged here. A draft invoice appears in the portal when a price is set.</span>
+    </div>
+    {% endif %}
+  </form>
+</section>
+
+{% if proposal.body.disclaimer %}
+<p class="portal-note" style="margin-top:26px">{{ proposal.body.disclaimer }}</p>
+{% endif %}
+
+<div class="portal-split" style="margin-top:24px">
+  <a class="portal-link" href="/proposal/{{ proposal.token }}">Open the print-ready proposal</a>
+  <a class="portal-link" href="/portal/support">Ask a question first</a>
+</div>
+{% endblock %}

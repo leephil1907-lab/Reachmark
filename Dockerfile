@@ -1,8 +1,16 @@
 FROM python:3.13-slim
 WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends gosu restic nodejs npm && rm -rf /var/lib/apt/lists/*
-COPY requirements.txt .
+COPY requirements.txt requirements-audit.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
+# Optional: set --build-arg INSTALL_AUDIT_BROWSER=1 to add Chromium for rendered
+# screenshots, tap-target checks and layout evidence. The HTTP audit works without it.
+ARG INSTALL_AUDIT_BROWSER=0
+ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
+RUN if [ "$INSTALL_AUDIT_BROWSER" = "1" ]; then \
+      pip install --no-cache-dir -r requirements-audit.txt \
+      && playwright install --with-deps chromium; \
+    fi
 COPY package.json package-lock.json ./
 COPY frontend ./frontend
 RUN npm ci && npm run build

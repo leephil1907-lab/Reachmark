@@ -1,0 +1,75 @@
+{% extends 'portal/base.html' %}
+{% block content %}
+<p class="portal-kicker">{{ lead.name or 'Project' }} · updated {{ project.updated[:10] }}</p>
+<h1>{{ project.title }}</h1>
+<p class="portal-lede">{{ project.next_action or 'Reachmark will update the next action as this stage completes.' }}</p>
+
+<div class="portal-split" style="margin-bottom:22px">
+  <span class="portal-chip {% if project.stage == 'Delivered' %}good{% else %}warn{% endif %}">Stage: {{ project.stage }}</span>
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <a class="portal-btn small ghost" href="/portal/projects">All projects</a>
+    <a class="portal-btn small" href="/portal/verification">Verification</a>
+  </div>
+</div>
+
+<div class="portal-grid two">
+  <section class="portal-card" aria-labelledby="stage-title">
+    <p class="portal-kicker">Milestones</p>
+    <h2 id="stage-title">Where we are</h2>
+    <ol class="portal-steps">
+      {% for stage in stages %}
+      <li class="{% if loop.index0 < stage_index %}done{% elif loop.index0 == stage_index %}now{% endif %}">
+        <b>{{ stage }}</b>
+        <span>{% if loop.index0 < stage_index %}Complete{% elif loop.index0 == stage_index %}In progress{% else %}Not started{% endif %}</span>
+      </li>
+      {% endfor %}
+    </ol>
+    {% if project.due_date %}<p class="portal-note" style="margin-top:14px">Target date {{ project.due_date }}.</p>{% endif %}
+  </section>
+
+  <section class="portal-card" aria-labelledby="scope-title">
+    <p class="portal-kicker">Agreed scope</p>
+    <h2 id="scope-title">What was accepted</h2>
+    <p>{{ project.scope or 'Scope is being confirmed.' }}</p>
+    {% if project.quote_minor is not none %}
+    <p><b>{{ money(project.quote_minor, project.currency) }}</b> <span class="portal-muted">from the accepted package</span></p>
+    {% endif %}
+    {% if acceptance %}
+    <hr class="portal-hr">
+    <h3>Acceptance record</h3>
+    <p class="portal-note" style="margin:0">
+      {{ acceptance.package_name or 'Package' }} · {{ money(acceptance.amount_minor, acceptance.currency) }}<br>
+      Accepted {{ acceptance.created[:19] }} by {{ acceptance.accepted_name or acceptance.accepted_email }}.<br>
+      Consent {{ acceptance.consent_version }} · scope hash {{ acceptance.scope_hash[:20] }}…
+    </p>
+    {% endif %}
+  </section>
+</div>
+
+<section style="margin-top:28px" aria-labelledby="docs-title">
+  <h2 id="docs-title">Contracts and invoices</h2>
+  {% if contract or invoices %}
+  <ul class="portal-list">
+    {% if contract %}
+    <li><a class="portal-row" href="/api/documents/contract/{{ contract.id }}.pdf">
+      <span><b>Contract · {{ contract.title }}</b><span>{{ contract.status }}{% if contract.amount_minor is not none %} · {{ money(contract.amount_minor, contract.currency) }}{% endif %}</span></span>
+      <span class="portal-chip">PDF</span>
+    </a></li>
+    {% endif %}
+    {% for inv in invoices %}
+    <li><a class="portal-row" href="/api/documents/invoice/{{ inv.id }}.pdf">
+      <span><b>Invoice {{ inv.number }}</b><span>{{ inv.status }} · issued {{ inv.issue_date or 'not set' }}{% if inv.due_date %} · due {{ inv.due_date }}{% endif %}</span></span>
+      <span class="portal-amount">{{ money(inv.total_minor, inv.currency) }}</span>
+    </a></li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="portal-empty" style="margin:0">No contract or invoice is attached yet.</p>
+  {% endif %}
+  <p class="portal-note" style="margin-top:12px">A draft is not a signed instrument. Reachmark marks a contract Signed only when that is recorded in the workspace.</p>
+</section>
+
+{% if lead.website %}
+<p class="portal-note" style="margin-top:26px">Listed website for this project: {{ lead.website }}</p>
+{% endif %}
+{% endblock %}

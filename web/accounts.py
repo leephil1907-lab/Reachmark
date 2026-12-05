@@ -21,6 +21,14 @@ def normalize_email(e):
 def valid_email(e):
     return bool(EMAIL_RE.fullmatch(e.strip())) and len(e) <= 250
 
+
+def safe_next(value):
+    """Only same-site absolute paths are allowed after sign-in."""
+    value = (value or '').strip()
+    if not value.startswith('/') or value.startswith('//') or len(value) > 400:
+        return ''
+    return value
+
 def get_base_url():
     # Public base from env, workspace Settings, or the owned domain — for emails.
     configured = ''
@@ -208,6 +216,7 @@ def register_accounts(app, db, log):
         email = normalize_email(str(data.get('email', '')))
         if not valid_email(email):
             return jsonify(error=_t('au.e_email', locale_now())), 400
+        next_path = safe_next(str(data.get('next', '')))
 
         stamp = time.time()
         client_hash = hashlib.sha256((request.remote_addr or 'unknown').encode()).hexdigest()
@@ -241,6 +250,9 @@ def register_accounts(app, db, log):
         if raw_token:
             base = get_base_url().rstrip('/')
             link = f'{base}/magic-link/{raw_token}'
+            if next_path:
+                from urllib.parse import quote
+                link += '?next=' + quote(next_path, safe='')
             try:
                 _ml = locale_now()
                 send_branded(
@@ -275,6 +287,7 @@ def register_accounts(app, db, log):
                     mimetype='text/html'), 400
             csrf_value = secrets.token_urlsafe(32)
             session['magic_link_csrf'] = csrf_value
+            session['magic_next'] = safe_next(request.args.get('next', ''))
             return Response(
                 '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Confirm sign-in · Reachmark</title><body style="font-family:Arial,sans-serif;background:#eef1e7;padding:40px"><main style="max-width:440px;margin:auto;background:white;padding:28px;border-radius:16px"><img src="/static/logo-primary.svg" alt="Reachmark" style="height:34px"><h1>Confirm your sign-in</h1><p>Continue to sign in to your Reachmark account. This link expires after 15 minutes and works once.</p><form method="post"><input type="hidden" name="csrf" value="' + csrf_value + '"><button style="padding:13px 20px;border:0;border-radius:24px;background:#20251f;color:#d5f268;font-weight:700">Sign in to Reachmark</button></form></main></body></html>',
                 mimetype='text/html')
@@ -300,13 +313,14 @@ def register_accounts(app, db, log):
                 return Response('This sign-in link has already been used. Request a new one.', status=400)
             uid = user['id']
 
+        next_path = session.get('magic_next') or safe_next(request.args.get('next', ''))
         session.clear()
         session.permanent = True
         session['client_id'] = uid
         session['role'] = 'client'
         session['csrf'] = secrets.token_urlsafe(32)
         log('account', 'Client signed in with a passwordless email link')
-        return redirect('/dashboard', 302)
+        return redirect(next_path or '/dashboard', 302)
 
     @app.get('/client-login')
     def client_login_alias():

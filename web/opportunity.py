@@ -128,6 +128,79 @@ LEAK_COPY = {
         'leak': 'A HTTPS page loads resources over HTTP. Browsers may block them.',
         'fix': 'Serve every asset over HTTPS.',
     },
+    'weak_security_headers': {
+        'title': 'Missing response hardening headers',
+        'leak': 'The HTTPS response is missing one or more of HSTS, frame protection, no-sniff or a referrer policy. These reduce clickjacking, MIME-sniffing and URL leakage.',
+        'fix': 'Set HSTS, X-Frame-Options (or CSP frame-ancestors), X-Content-Type-Options: nosniff and Referrer-Policy at the edge.',
+    },
+    'missing_csp': {
+        'title': 'No Content-Security-Policy',
+        'leak': 'No CSP was sent with the page. Third-party scripts can run with full access to the page and its forms.',
+        'fix': 'Add a report-only CSP first, remove inline scripts, then enforce it.',
+    },
+    'mobile_horizontal_overflow': {
+        'title': 'Page scrolls sideways on a phone',
+        'leak': 'The rendered mobile page is wider than the screen. Visitors have to pinch or pan to read the offer or reach a button.',
+        'fix': 'Find the fixed-width element, then rebuild the section mobile-first.',
+    },
+    'small_tap_targets': {
+        'title': 'Tap targets below 44 pixels',
+        'leak': 'Rendered mobile buttons and links are smaller than the 44px touch target guideline. Missed taps lose enquiries.',
+        'fix': 'Give every primary action a full-width, 48px tap area on mobile.',
+    },
+    'form_fields_unlabeled': {
+        'title': 'Form fields without a label',
+        'leak': 'Rendered form controls have no label, aria-label or aria-labelledby. Screen-reader users cannot tell what to type.',
+        'fix': 'Add a visible label to every field, then test the form with a keyboard and a screen reader.',
+    },
+    'form_without_submit': {
+        'title': 'A form has no submit control',
+        'leak': 'At least one rendered form has no visible submit button. Visitors can fill it in and still have no way to send it.',
+        'fix': 'Add one obvious submit button and confirm the submission reaches the business.',
+    },
+    'slow_render': {
+        'title': 'Slow rendered load on mobile',
+        'leak': 'The rendered mobile page took over four seconds to finish loading on this check. Mobile visitors leave before the offer appears.',
+        'fix': 'Compress images, defer non-critical scripts and move to faster hosting.',
+    },
+}
+
+SEVERITY = {
+    'no_website_listed': ('High', 'New build'),
+    'social_only': ('High', 'New build'),
+    'dns_unresolved': ('High', 'Hosting repair'),
+    'parked_suspected': ('High', 'New build'),
+    'http_error': ('High', 'Hosting repair'),
+    'unreachable': ('Medium', 'Re-check'),
+    'cookie_interstitial': ('Medium', 'Manual review'),
+    'js_shell': ('Medium', 'Front-end rebuild'),
+    'no_https': ('High', 'Hosting / edge'),
+    'no_viewport': ('High', 'Mobile rebuild'),
+    'mobile_horizontal_overflow': ('High', 'Mobile rebuild'),
+    'small_tap_targets': ('Medium', 'Mobile rebuild'),
+    'form_fields_unlabeled': ('Medium', 'Accessibility fixes'),
+    'form_without_submit': ('High', 'Conversion fixes'),
+    'slow_first_byte': ('Medium', 'Hosting / caching'),
+    'slow_render': ('Medium', 'Performance pass'),
+    'thin_page': ('Medium', 'Copywriting'),
+    'no_contact_path': ('High', 'Conversion fixes'),
+    'no_form_or_booking': ('High', 'Conversion fixes'),
+    'missing_title': ('Low', 'SEO fixes'),
+    'no_description': ('Low', 'SEO fixes'),
+    'no_h1': ('Medium', 'SEO fixes'),
+    'many_h1': ('Low', 'SEO fixes'),
+    'stale_copyright': ('Low', 'Content refresh'),
+    'broken_links': ('Medium', 'Site repair'),
+    'broken_anchors': ('Medium', 'Site repair'),
+    'no_images': ('Low', 'Photography'),
+    'images_missing_alt': ('Medium', 'Accessibility fixes'),
+    'mixed_content': ('High', 'Hosting / edge'),
+    'missing_csp': ('Medium', 'Security hardening'),
+    'weak_security_headers': ('Low', 'Security hardening'),
+    'missing_lang': ('Low', 'Accessibility fixes'),
+    'no_favicon': ('Low', 'Polish'),
+    'server_disclosure': ('Low', 'Hosting / edge'),
+    'no_analytics_seen': ('Medium', 'Measurement'),
 }
 
 COMMERCIAL_KEYS = (
@@ -216,11 +289,14 @@ def money_leaks(lead, audit):
         meta = LEAK_COPY.get(key)
         if not meta:
             continue
+        severity, effort = SEVERITY.get(key, ('Low', 'Review'))
         leaks.append({
             'id': key,
             'title': meta['title'],
             'leak': meta['leak'],
             'fix': meta['fix'],
+            'severity': severity,
+            'effort': effort,
             'weight': gap.get('weight') or 1,
             'source': gap.get('source') or 'Observed',
             'reason': gap.get('reason') or meta['leak'],
@@ -511,6 +587,22 @@ def build_report(db, lead, now, observe_live=False):
             'A ranked list of observed gaps at this point in time — not a claim that the business wants a new website.'
         ),
     }
+    try:
+        from web.audit_engine import latest_evidence
+        capture = latest_evidence(db, lead['id'])
+    except Exception:
+        capture = None
+    if capture:
+        checks = capture.get('checks') or {}
+        evidence['capture'] = {
+            'captured_at': capture.get('captured_at'),
+            'desktop': (capture.get('desktop') or ''),
+            'mobile': (capture.get('mobile') or ''),
+            'browser_capture': bool(checks.get('browser_capture')),
+            'security': capture.get('security') or {},
+            'metrics': capture.get('metrics') or {},
+            'checks': checks,
+        }
     return {
         'score': score,
         'priority': priority,

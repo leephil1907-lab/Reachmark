@@ -90,8 +90,10 @@ class AdSenseTests(unittest.TestCase):
             session['owner'] = True
             session['csrf'] = 'test-csrf'
         desk = self.client.get('/admin').get_data(as_text=True)
-        self.assertIn('adsense-sidebar', desk)
-        self.assertIn('data-ad-slot="2566903210"', desk)
+        # The workspace is a paid operator surface: no advertising inside it.
+        self.assertNotIn('adsense-sidebar', desk)
+        self.assertNotIn('adsbygoogle', desk)
+        self.assertNotIn('data-ad-slot="2566903210"', desk)
 
     def test_real_units_ignore_the_old_display_slot_env(self):
         with patch.dict(os.environ, {'ADSENSE_DISPLAY_SLOT': ''}):
