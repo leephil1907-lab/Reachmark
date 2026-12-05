@@ -220,6 +220,9 @@ class P1Tests(unittest.TestCase):
         self.assertIn('WEB_CONCURRENCY:-2', start)
         self.assertIn('GUNICORN_THREADS:-4', start)
         self.assertNotIn('--workers 1 ', start)
+        # Without --preload every worker races the schema migration and one
+        # dies with "duplicate column name" on a fresh production volume.
+        self.assertIn('--preload', start)
 
 
 if __name__ == '__main__':
