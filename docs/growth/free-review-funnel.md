@@ -27,6 +27,8 @@ If SMTP is not configured, both emails are **queued in `mail_outbox`** and the p
 
 ---
 
+Profile fields, Q&As, twelve weekly posts and ten vertical openers that use these report links are in `launch-pack.md`.
+
 ## Point everything at it
 
 - **Google Business Profile website link:** `https://reachmarkdigital.xyz/review`. Not the homepage. The profile's job is to convert someone who already half-knows you; the funnel does that in one screen.

@@ -77,6 +77,7 @@ class ReviewOfferTests(unittest.TestCase):
         self.assertNotIn('revenue is lost', html.lower())
         self.assertNotIn('guaranteed', html.lower())
         self.assertNotIn('cdn.', html)
+        self.assertIn('if(!j.ok)', html)  # an unreadable page never becomes "no gap measured"
 
     def test_scan_returns_a_report_token_and_report_is_forwardable(self):
         r = self.scan()
@@ -127,6 +128,22 @@ class ReviewOfferTests(unittest.TestCase):
         self.assertIn('support@reachmarkdigital.xyz', outbox[1]['to_email'])
         self.assertIn('Website review lead', outbox[1]['subject'])
         self.assertTrue(all(x['state'] == 'queued' for x in outbox))
+
+    def test_unreadable_page_is_inconclusive_and_creates_no_report(self):
+        dead = {'ok': False, 'blocked': False, 'url': 'https://dead.example/', 'observed': True,
+                'reason': 'Connection failed at check time (SSLError). Not proof the site is dead.',
+                'leaks': [], 'leak_count': 0, 'facts': ['HTTP ? in 67 ms · HTTPS', '0 bytes of HTML read'],
+                'narrative': 'We could not read this page.', 'label': 'Measured observations from this check.'}
+        with patch('web.review_offer.preview_leaks', side_effect=lambda url, observe_fn=None: dead):
+            r = self.scan('dead.example')
+        self.assertEqual(r.status_code, 200)
+        data = r.get_json()
+        self.assertFalse(data['ok'])
+        self.assertEqual(data['token'], '')
+        self.assertEqual(data['report_url'], '')
+        self.assertFalse(data['ask_copy'])
+        with module.db() as c:
+            self.assertEqual(c.execute('SELECT count(*) FROM review_scans').fetchone()[0], 0)
 
     def test_contact_requires_consent_a_real_email_and_a_token(self):
         token = self.scan().get_json()['token']
