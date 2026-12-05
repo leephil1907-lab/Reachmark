@@ -566,21 +566,38 @@ def due_memory(db, now_iso):
 
 
 def delivery_snapshot(db):
-    where, args = _owner_clause()
-    watches = []
+    cid = session.get('client_id') if session.get('role') == 'client' else None
     with db() as c:
         projects = []
         if _table(c, 'projects'):
-            projects = [dict(r) for r in c.execute(
-                '''SELECT p.*, l.name AS lead_name, l.category AS lead_category, l.website AS lead_website
+            project_sql = ('''SELECT p.*, l.name AS lead_name, l.category AS lead_category, l.website AS lead_website
                    FROM projects p LEFT JOIN leads l ON l.id=p.lead_id
-                   WHERE p.stage IN ('Delivered','Completed','In progress')
-                   ORDER BY p.updated DESC LIMIT 40''').fetchall()]
+                   WHERE p.stage IN ('Delivered','Completed','In progress')''')
+            project_args = ()
+            if cid:
+                project_sql += ' AND l.owner_user_id=?'
+                project_args = (cid,)
+            project_sql += ' ORDER BY p.updated DESC LIMIT 40'
+            projects = [dict(r) for r in c.execute(project_sql, project_args).fetchall()]
         invoices = []
         if _table(c, 'invoices'):
-            invoices = [dict(r) for r in c.execute(
-                "SELECT * FROM invoices WHERE status='Paid' ORDER BY updated DESC LIMIT 20").fetchall()]
-        stored = [dict(r) for r in c.execute('SELECT * FROM delivery_watches ORDER BY updated DESC LIMIT 40')]
+            if cid:
+                invoice_sql = ("SELECT x.* FROM invoices x JOIN leads l ON l.id=x.lead_id "
+                               "WHERE x.status='Paid' AND l.owner_user_id=? "
+                               "ORDER BY x.updated DESC LIMIT 20")
+                invoice_args = (cid,)
+            else:
+                invoice_sql = ("SELECT * FROM invoices WHERE status='Paid' "
+                               "ORDER BY updated DESC LIMIT 20")
+                invoice_args = ()
+            invoices = [dict(r) for r in c.execute(invoice_sql, invoice_args).fetchall()]
+        watch_sql = 'SELECT * FROM delivery_watches'
+        watch_args = ()
+        if cid:
+            watch_sql += ' WHERE owner_user_id=?'
+            watch_args = (cid,)
+        watch_sql += ' ORDER BY updated DESC LIMIT 40'
+        stored = [dict(r) for r in c.execute(watch_sql, watch_args).fetchall()]
     return {
         'projects': [{'id': p['id'], 'title': p.get('title'), 'stage': p.get('stage'),
                       'lead_id': p.get('lead_id'), 'lead_name': p.get('lead_name'),
@@ -654,18 +671,24 @@ def register_platform(app, db, now, log):
     def platform_state():
         mode = operator_mode(db)
         where, args = _owner_clause()
+        cid = session.get('client_id') if session.get('role') == 'client' else None
         with db() as c:
             def n(sql, extra=()):
                 return c.execute(sql, args + extra).fetchone()[0]
             leads = n(f'SELECT count(*) FROM leads WHERE {where}')
             ranked = n(f'SELECT count(*) FROM revenue_rankings WHERE {where}') if _table(c, 'revenue_rankings') else 0
             proposals = n(f'SELECT count(*) FROM generated_proposals WHERE {where}') if _table(c, 'generated_proposals') else 0
-            briefs = c.execute("SELECT count(*) FROM market_briefs WHERE status!='closed'").fetchone()[0]
+            # Inbound briefs are agency-owned leads; clients must never see another
+            # workspace's pipeline volume.
+            briefs = c.execute("SELECT count(*) FROM market_briefs WHERE status!='closed'").fetchone()[0] if not cid else 0
             due = c.execute(
-                "SELECT count(*) FROM memory_events WHERE follow_up_at IS NOT NULL AND follow_up_at<=? AND status='open'",
-                (now()[:10],),
+                f"SELECT count(*) FROM memory_events WHERE follow_up_at IS NOT NULL AND follow_up_at<=? AND status='open' AND {where}",
+                (now()[:10],) + tuple(args),
             ).fetchone()[0]
-            prototypes = c.execute('SELECT count(*) FROM prototypes').fetchone()[0]
+            prototypes = c.execute(
+                'SELECT count(*) FROM prototypes p JOIN leads l ON l.id=p.lead_id WHERE ' + where,
+                args,
+            ).fetchone()[0] if _table(c, 'prototypes') else 0
         book = price_book(db)
         priced = any((p.get('amount') not in (None, '', 0) for p in book.get('packages') or []))
         return jsonify(
@@ -964,6 +987,10 @@ def register_platform(app, db, now, log):
 
     @app.post('/api/platform/prices')
     def platform_prices_set():
+        # The price book is agency-wide: it feeds every proposal, contract and
+        # invoice. Clients may read it through their proposal, never rewrite it.
+        if not session.get('owner'):
+            return jsonify(error='Owner access required.'), 403
         body = request.get_json(silent=True) or {}
         currency = str(body.get('currency') or '').strip().upper()[:8]
         packages = body.get('packages')
@@ -1008,11 +1035,16 @@ def register_platform(app, db, now, log):
 
     @app.post('/api/platform/delivery/refresh')
     def platform_delivery_refresh():
+        if not session.get('owner'):
+            return jsonify(error='Owner access required.'), 403
         n = refresh_delivery(db, now)
         return jsonify(updated=n, **delivery_snapshot(db))
 
     @app.get('/api/platform/market')
     def platform_market():
+        # Inbound market briefs contain names, emails and public tokens.
+        if not session.get('owner'):
+            return jsonify(error='Owner access required.'), 403
         with db() as c:
             rows = [dict(r) for r in c.execute(
                 'SELECT id,token,name,email,city,category,need,status,created FROM market_briefs ORDER BY created DESC LIMIT 50')]

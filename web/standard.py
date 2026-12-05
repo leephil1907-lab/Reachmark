@@ -232,8 +232,9 @@ def register_standard(app, db, log, settings_fn=None):
             add('SITEMAP', True, f'{base_for_sitemap}/sitemap.xml ({_url_count} URLs)', required=False)
         except Exception:
             add('SITEMAP', False, 'error', required=False)
-        # Tawk
-        add('LIVE_CHAT', True, 'Tawk.to embed/tawk.to/6aaca9204636c23448aaa757 — 300×360, no branding', required=False)
+        # No third-party chat loader ships in this build. The public AI
+        # receptionist and enquiry form are the supported intake paths.
+        add('LIVE_CHAT', False, 'No third-party chat widget is embedded; /receptionist and /enquire handle intake.', required=False)
         # --- PWA / manifest checklist: every line is verified against the real files ------
         manifest_path = os.path.join(ROOT, 'static', 'manifest.webmanifest')
         try:
