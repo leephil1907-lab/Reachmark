@@ -188,6 +188,11 @@
         show('<div class="rv-error"><b>'+(j.rate_limited?'Slow down for a moment.':'That check did not finish.')+'</b><p>'+esc(j.error||'The site may have blocked the check. That is inconclusive, not a fault.')+'</p></div>',false);
         return;
       }
+      if(!j.ok){
+        var why=esc(j.reason||j.error||'The page did not answer this check.');
+        show('<div class="rv-error"><b>We could not read that page.</b><p>'+why+'</p><p>That is inconclusive, not a fault. Nothing is claimed about a page we could not read.</p><p>If you want a person to look anyway, email <a href="mailto:{{ support_email }}?subject=Website%20review">'+esc('{{ support_email }}')+'</a> with the URL.</p></div>',true);
+        return;
+      }
       token=j.token||'';
       var facts=(j.facts||[]).map(function(f){return '<li>'+esc(f)+'</li>';}).join('');
       var leaks=(j.leaks||[]).map(function(L,i){

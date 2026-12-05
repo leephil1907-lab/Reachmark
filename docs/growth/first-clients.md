@@ -30,6 +30,8 @@ None of those are strategy problems. They are completion problems. Each one is a
 
 ### The asset that fixes it
 
+Copy-paste profile copy, Q&As, twelve weekly posts and vertical-specific openers are in `launch-pack.md`. Use it as written; replace only the bracketed facts.
+
 `/review` is now a working funnel, not a mock-up: one URL in, a measured three-finding review out, with an optional email capture that lands in the studio inbox as a `Website review` enquiry. Point the profile at it. The full operating notes are in `free-review-funnel.md`.
 
 ### The uncomfortable part

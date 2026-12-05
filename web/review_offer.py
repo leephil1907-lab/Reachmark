@@ -262,11 +262,18 @@ def register_review_offer(app, db, now, log):
             log('review', 'public review check failed')
             return jsonify(error='This check could not finish. The site may have blocked it. That is inconclusive, not a fault.',
                            blocked=True), 502
-        token = create_scan(db, now, url, payload)
-        payload['token'] = token
-        payload['report_url'] = report_url(token)
+        # An unreadable or blocked page is inconclusive. Storing it as a "report"
+        # would turn "we saw nothing" into "there is nothing", so no scan is kept.
+        if payload.get('ok'):
+            token = create_scan(db, now, url, payload)
+            payload['token'] = token
+            payload['report_url'] = report_url(token)
+            payload['ask_copy'] = True
+        else:
+            payload['token'] = ''
+            payload['report_url'] = ''
+            payload['ask_copy'] = False
         payload['account_required'] = False
-        payload['ask_copy'] = True
         try:
             funnel_record(db, now, 'audit_completed', {
                 'observed': payload.get('observed'),
