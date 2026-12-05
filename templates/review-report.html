@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% if expired %}Review expired{% else %}Website review — {{ scan.host or scan.url }} | Reachmark{% endif %}</title>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#f4f1e8">
+{% if not expired %}
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Reachmark">
+<meta property="og:title" content="Website review — {{ scan.host or scan.url }}">
+<meta property="og:description" content="Three measured findings from the public page. Evidence beside every line, no score and no revenue forecast.">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Website review — {{ scan.host or scan.url }}">
+<meta name="twitter:description" content="Three measured findings from the public page. Evidence beside every line.">
+{% endif %}
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/fonts.css">
+<link rel="stylesheet" href="/static/website-review.css">
+</head>
+<body class="rv-report-page">
+<header class="rv-report-bar">
+  <a href="/" aria-label="Reachmark home"><img src="/static/logo-primary.svg" alt="Reachmark"></a>
+  <span>Website review</span>
+  {% if not expired %}<button class="rv-print" type="button" onclick="window.print()">Print / save as PDF</button>{% endif %}
+</header>
+
+{% if expired %}
+<main class="rv-expired">
+  <p class="rv-k">Reachmark Digital</p>
+  <h1>This review link has expired.</h1>
+  <p>Review links stay live for 30 days. Run the check again and you will get a fresh report with the same honest method.</p>
+  <a href="/review">Run a free website review</a>
+</main>
+{% else %}
+<main class="rv-report">
+  <header class="rv-report-head">
+    <p class="rv-k">Digital Opportunity Report · measured review</p>
+    <h1>{{ scan.business or scan.host or scan.url }}</h1>
+    <p>Prepared for {{ scan.name or 'the website owner' }} · {{ scan.url }}</p>
+  </header>
+
+  <div class="rv-report-meta">
+    <div><span>Checked</span><b>{{ (scan.created or '')[:10] }}</b></div>
+    <div><span>Findings</span><b>{{ rows|length }} ranked</b></div>
+    <div><span>Result</span><b>{{ 'Inconclusive — site blocked the check' if payload.blocked else 'Measured from the public page' }}</b></div>
+  </div>
+
+  {% if payload.narrative %}<p class="rv-report-story">{{ payload.narrative }}</p>{% endif %}
+
+  <h2>What we measured, ranked</h2>
+  <ol class="rv-report-rows">
+    {% for row in rows %}
+    <li>
+      <span class="rv-sev rv-sev-{{ row.severity }}">0{{ loop.index }}</span>
+      <div>
+        <h3>{{ row.title or row.key }}</h3>
+        <p>{{ row.leak }}</p>
+        {% if row.evidence and row.evidence != row.leak %}<small>Evidence: {{ row.evidence }}</small>{% endif %}
+      </div>
+    </li>
+    {% else %}
+    <li>
+      <span class="rv-sev rv-sev-low">—</span>
+      <div>
+        <h3>No commercial gap measured</h3>
+        <p>Nothing in the labelled leak list was detected on the page we could read. That is an empty observation, not a clean bill of health.</p>
+      </div>
+    </li>
+    {% endfor %}
+  </ol>
+
+  <h2>What was read</h2>
+  <div class="rv-report-facts">
+    <ul>
+      {% for fact in payload.facts or [] %}<li>{{ fact }}</li>{% else %}<li>No facts were returned for this check.</li>{% endfor %}
+    </ul>
+  </div>
+
+  <p class="rv-report-note">{{ payload.label or 'Measured observations from one check. Not a revenue forecast.' }} A site that blocked the check is inconclusive, not faulty. Findings describe the public page at the time shown and may change after any edit.</p>
+
+  <section class="rv-report-cta">
+    <div>
+      <h2>Want the fixes ranked and scoped?</h2>
+      <p>Send this link back and we will turn it into a written scope: what to fix first, what it involves, and what it does not include. No obligation.</p>
+    </div>
+    <a href="mailto:{{ support_email }}?subject=Website%20review%20follow-up%20—%20{{ scan.host or 'my%20site' }}">Talk it through</a>
+  </section>
+
+  <footer class="rv-report-foot">
+    <span>Reachmark Digital · Lagos, Nigeria · working remotely · {{ support_email }}</span>
+    <a href="{{ base }}/review">Run another review</a>
+  </footer>
+</main>
+{% endif %}
+</body>
+</html>

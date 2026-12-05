@@ -28,6 +28,10 @@ will be shown to almost nobody, and will not convert the few who see it.
 
 None of those are strategy problems. They are completion problems. Each one is a 20-minute task and every one of them is measurable in the profile's own Insights tab.
 
+### The asset that fixes it
+
+`/review` is now a working funnel, not a mock-up: one URL in, a measured three-finding review out, with an optional email capture that lands in the studio inbox as a `Website review` enquiry. Point the profile at it. The full operating notes are in `free-review-funnel.md`.
+
 ### The uncomfortable part
 
 Even a perfect profile will not carry a new service business alone. Local service searches are small, and the buyer is risk-averse. The profile's job is to **catch people who already half-know you** (referrals, WhatsApp forwards, people who saw the name once). The job of outreach is to create those people. Do both, in that order of cost, but start the second one this week.
@@ -47,7 +51,7 @@ Do this from the Google account that owns the profile, then stop touching it for
 | 5 | Description | 750 characters. First sentence must contain *website design* and *Lagos*. Describe who you help and what they get. No "passionate", no "cutting-edge". | Reads like a person wrote it |
 | 6 | Photos | 8–12 real images: workspace, a screen showing a report, your face, a before/after slide, a Lagos streetscape. Real beats stock every time. | At least 8 uploaded, 3 with geo-relevant context |
 | 7 | Opening hours | Real hours, plus "by appointment" note. Respond to messages within one working day. | Hours set, messaging on |
-| 8 | Website link | Point to a page that states the offer and the city — not a generic homepage. If the homepage is not ready, publish one page first (see §3). | Link lands on an offer page, no redirect |
+| 8 | Website link | Point it at `https://reachmarkdigital.xyz/review` — the free review funnel. It states the offer, the city and the one action in a single screen. Do not point it at the homepage; the homepage explains the product. | Link lands on `/review`, 200, no redirect |
 | 9 | Posts | 1 post/week, 100–300 words: a real finding from an audit (anonymised), a before/after, a plain explanation. Use the "Add update" button. | 4 posts scheduled/queued |
 | 10 | Q&A | Seed 4 real questions and answer them yourself (you are allowed to): "How much does a website cost in Lagos?", "Do you work with businesses outside Lagos?", "What happens in the free review?", "How long does a rebuild take?" | 4 Q&As visible |
 | 11 | Reviews | Ask the first 3 people you have *ever* helped — even free — for an honest review. Send the direct review link, not "please review us". | 3 reviews with replies from you |
