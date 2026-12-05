@@ -50,7 +50,7 @@ def test_home_leads_with_the_report_not_designer_praise():
     assert 'x-who-design' not in home
     hero = home.split('<section class="x-hero"', 1)[1].split('</section>', 1)[0]
     visitor_hero = hero.split('{% else %}', 1)[1].split('{% endif %}', 1)[0]
-    assert 'href="#try-url"' in visitor_hero  # product-first: run a live audit
+    assert 'href="/review"' in visitor_hero  # owner-first: the free review, not the internal tool
     assert 'href="/sample-report"' in visitor_hero
     assert 'href="/dashboard"' in hero  # signed-in customers jump to their dashboard; the admin console is never linked
     assert 'href="/signup"' in home
@@ -63,11 +63,10 @@ def test_home_leads_with_the_report_not_designer_praise():
     assert "{% include 'footer-public.html' %}" in home
     assert "home.foot_started" in footer  # the "Get started" column lives in the shared footer
     assert 'id="plans-preview"' in home
-    assert 'ws-leads.png' in home
+    assert 'rm-preview-window' in home  # the sample report is the product proof, not an internal tour
     assert home.find("sample-report") < home.find("x-pipe")
     assert home.find("x-pipe") < home.find("x-concepts")
     assert home.find("x-concepts") < home.find("x-cta")
-    assert home.find("x-shots") < home.find("x-concepts")
 
 
 def test_reviews_page_does_not_invent_ratings():

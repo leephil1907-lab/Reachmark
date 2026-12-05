@@ -2,7 +2,7 @@
 
 This is the one public path built specifically to create income: a visitor sends one URL, gets a measured review of their own page, and can ask for a copy. Every request lands in the studio's enquiries inbox with the evidence attached.
 
-It exists because the homepage explains the product. The funnel asks a business owner for the only thing they can give in ten seconds: their website address.
+It exists so a profile or post link has exactly one job. The homepage now leads with the same free review, while the funnel asks a business owner for the only thing they can give in ten seconds: their website address.
 
 ---
 

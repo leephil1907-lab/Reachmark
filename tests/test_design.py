@@ -196,11 +196,11 @@ class RatingTests(CrewBase):
 
 
 def test_home_follows_standard_landing_order():
-    """Hero → product → try → how → trust → shots → why → gallery → plans → founder → CTA."""
+    """Hero → sample report → try → how → trust → why → gallery → plans → founder → CTA."""
     from pathlib import Path
     home = (Path(__file__).resolve().parents[1] / 'templates' / 'home.html').read_text(encoding='utf-8')
     order = ['class="x-hero"', 'id="sample-report"', 'id="try-url"', 'class="x-pipe"', 'class="x-trust"',
-             'class="x-shots"', 'class="x-plain"', 'class="x-concepts"', 'class="x-plans"',
+             'class="x-plain"', 'class="x-concepts"', 'class="x-plans"',
              'class="x-founder"', 'class="x-cta"']
     pos = [home.index(m) for m in order]
     assert pos == sorted(pos), dict(zip(order, pos))
