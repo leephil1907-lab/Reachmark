@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reachmark Digital — three design directions</title>
+<meta name="description" content="Three complete website design directions for Reachmark Digital, with notes on which one to ship first.">
+<link rel="stylesheet" href="../static/fonts.css">
+<style>
+:root{--paper:#efede6;--ink:#111310;--ink2:#4c5049;--grey:#7f847a;--line:#d2cfc4;--red:#b5452e;--lime:#c7f25f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 'DM Sans',Arial,sans-serif}
+a{color:inherit}
+.page{max-width:1180px;margin:0 auto;padding:0 26px 60px}
+header.top{display:flex;align-items:center;gap:14px;padding:22px 0;border-bottom:1px solid var(--line);font:700 13px/1 'DM Sans',sans-serif;flex-wrap:wrap}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--red)}
+header.top .tag{margin-left:auto;font:600 10px/1 'DM Sans',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--grey);border:1px solid var(--line);border-radius:99px;padding:6px 9px}
+h1{font:700 clamp(34px,5.4vw,62px)/.96 'Manrope','DM Sans',sans-serif;letter-spacing:-.05em;margin:38px 0 14px;max-width:20ch}
+h1 em{font-style:normal;color:var(--red)}
+.lede{font-size:16px;line-height:1.7;color:var(--ink2);max-width:62ch;margin:0 0 10px}
+.meta{font-size:12px;color:var(--grey);margin:0 0 38px;max-width:70ch;line-height:1.6}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card{display:flex;flex-direction:column;border:1px solid var(--line);background:#f8f6f0;text-decoration:none;transition:transform .18s,box-shadow .18s,border-color .18s;min-height:100%}
+.card:hover{transform:translateY(-3px);box-shadow:0 24px 40px -30px rgba(20,22,18,.7);border-color:#b9b5a7}
+.thumb{height:210px;position:relative;overflow:hidden;border-bottom:1px solid var(--line);padding:18px;display:flex;flex-direction:column;gap:8px;transition:transform .4s}
+.card:hover .thumb{transform:scale(1.015)}
+.card-body{padding:18px 18px 20px;display:flex;flex-direction:column;flex:1}
+.num{font:700 9px/1 'DM Sans',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--grey);margin-bottom:8px;display:flex;justify-content:space-between;gap:8px}
+.card h2{font:700 21px/1.15 'Manrope','DM Sans',sans-serif;letter-spacing:-.03em;margin:0 0 4px}
+.card .sub{font:600 10px/1.4 'DM Sans',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--red);margin:0 0 10px}
+.card p{font-size:12.5px;line-height:1.6;color:var(--ink2);margin:0 0 14px}
+.card .best{font-size:11px;line-height:1.55;color:var(--grey);border-top:1px solid var(--line);padding-top:10px;margin-top:auto}
+.card .best b{color:var(--ink);display:block;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:3px}
+.open{display:inline-flex;align-items:center;gap:7px;font:700 11.5px/1 'DM Sans',sans-serif;margin-top:12px}
+.open::after{content:"→"}
+/* thumb 01 */
+.t1{background:#f4f0e6;color:#1a1d18}
+.t1 .t-kick{font:700 7px/1 'DM Sans',sans-serif;letter-spacing:.16em;color:#5c6b50;text-transform:uppercase}
+.t1 .t-h{font:400 30px/.94 Georgia,serif;letter-spacing:-.03em;color:#1a1d18}
+.t1 .t-h i{color:#b5452e;font-style:italic}
+.t1 .t-sheet{margin-top:auto;background:#fbf8f0;border:1px solid #d5cfbf;padding:9px 10px;box-shadow:8px 10px 0 #e6e0d1;transform:rotate(-1deg)}
+.t1 .t-sheet div{height:4px;background:#e3ddcc;margin-bottom:5px;width:80%}
+.t1 .t-sheet div:first-child{height:7px;background:#1a1d18;width:52%}
+.t1 .t-sheet span{float:right;font:700 16px/1 'DM Sans',sans-serif;color:#b5452e;margin-top:-18px}
+/* thumb 02 */
+.t2{background:#080b08;color:#eef2e6;border-color:#26302a}
+.t2 .t-bar{display:flex;gap:4px;margin-bottom:6px}
+.t2 .t-bar i{height:6px;width:6px;border-radius:50%;background:#2c3a2c;display:block}
+.t2 .t-kick{font:600 7px/1 'DM Sans',sans-serif;letter-spacing:.18em;color:#c7f25f;text-transform:uppercase}
+.t2 .t-h{font:700 27px/.92 'DM Sans',sans-serif;letter-spacing:-.05em}
+.t2 .t-h i{font-style:normal;color:#c7f25f}
+.t2 .t-panel{margin-top:auto;border:1px solid #26302a;background:#0f140f;padding:9px;display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+.t2 .t-rows{display:grid;gap:5px}
+.t2 .t-rows span{display:block;height:4px;background:#33402f;width:100%}
+.t2 .t-rows span:first-child{width:62%;background:#ff6a4d}
+.t2 .t-ring{width:38px;height:38px;border-radius:50%;background:conic-gradient(#c7f25f 0 68%,#1e2a1e 68% 100%);display:grid;place-items:center;position:relative}
+.t2 .t-ring::before{content:"68";position:absolute;inset:5px;border-radius:50%;background:#0d120d;color:#eef2e6;font:700 10px/28px 'DM Sans',sans-serif;text-align:center}
+/* thumb 03 */
+.t3{background:#f1efe9;color:#101010}
+.t3 .t-top{display:flex;justify-content:space-between;font:600 6.5px/1 'DM Sans',sans-serif;letter-spacing:.12em;color:#8a8a80;text-transform:uppercase}
+.t3 .t-h{font:700 33px/.84 'Manrope','DM Sans',sans-serif;letter-spacing:-.055em}
+.t3 .t-h i{font-style:normal;color:#e2401f}
+.t3 .t-rule{margin-top:auto;border-top:1px solid #101010;padding-top:7px}
+.t3 .t-rule div{display:flex;justify-content:space-between;gap:8px;font:600 6.5px/1.5 'DM Sans',sans-serif;border-bottom:1px solid #d3d0c6;padding:3px 0;color:#3d3d38}
+.t3 .t-rule b{color:#e2401f}
+.note-band{margin-top:34px;border:1px solid var(--line);border-left:3px solid var(--red);background:#f8f6f0;padding:20px 22px;font-size:13px;line-height:1.7;color:var(--ink2)}
+.note-band b{color:var(--ink)}
+h2.sec{font:700 22px/1.2 'Manrope','DM Sans',sans-serif;letter-spacing:-.03em;margin:44px 0 8px}
+p.sec-note{font-size:13px;color:var(--grey);margin:0 0 18px;max-width:70ch}
+table{width:100%;border-collapse:collapse;font-size:12.5px;background:#f8f6f0;border:1px solid var(--line)}
+th,td{text-align:left;padding:11px 13px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:700 9px/1.4 'DM Sans',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--grey);background:#eeece4}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:700;width:170px}
+.pick{margin-top:6px;font-size:13px;line-height:1.7;color:var(--ink2);max-width:76ch}
+.pick b{color:var(--ink)}
+footer{margin-top:44px;border-top:1px solid var(--line);padding-top:16px;font-size:11px;color:var(--grey);display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+footer a{color:var(--ink);text-decoration:none}
+@media(max-width:940px){.grid{grid-template-columns:1fr}.thumb{height:170px}.card{flex-direction:row;align-items:stretch}.thumb{width:44%;height:auto;min-height:190px;border-bottom:0;border-right:1px solid var(--line)}.card-body{width:56%}}
+@media(max-width:620px){.page{padding:0 16px 44px}.card{flex-direction:column}.thumb{width:100%;min-height:160px;border-right:0;border-bottom:1px solid var(--line)}.card-body{width:100%}table{font-size:11.5px}td:first-child{width:auto}th,td{padding:9px}}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="top"><span class="dot"></span>Reachmark Digital <span class="tag">Design samples · 2026</span></header>
+
+  <h1>Three directions.<br>One <em>business.</em></h1>
+  <p class="lede">Each page is a complete, working design sample built around the same offer: a free, evidence-led website review that leads to real work. Different arguments, same truthfulness.</p>
+  <p class="meta">Every business, score and finding shown is illustrative and labelled as such. Copy is written for Lagos service businesses. Fonts are the real brand fonts served from the app, so what you see is what ships.</p>
+
+  <div class="grid">
+    <a class="card" href="editorial.html">
+      <div class="thumb t1">
+        <span class="t-kick">Website review · No. 014</span>
+        <div class="t-h">Your website is quiet.<br>Your phone <i>shouldn't</i> be.</div>
+        <div class="t-sheet">
+          <div></div><div></div><div></div><div></div>
+          <span>71</span>
+        </div>
+      </div>
+      <div class="card-body">
+        <p class="num"><span>Sample 01</span><span>Trust first</span></p>
+        <h2>The Evidence Journal</h2>
+        <p class="sub">Editorial · cream &amp; ink · serif</p>
+        <p>Reads like a serious publication, not an agency. The report is shown before the pitch, so the visitor believes the diagnosis before seeing a price.</p>
+        <p class="best"><b>Best when</b>Selling to cautious owners who have been burned by agencies and need proof of competence.</p>
+        <span class="open">Open sample</span>
+      </div>
+    </a>
+
+    <a class="card" href="operator.html">
+      <div class="thumb t2">
+        <div class="t-bar"><i></i><i></i><i></i></div>
+        <span class="t-kick">Website intelligence</span>
+        <div class="t-h">Find the leak.<br><i>Fix the revenue.</i></div>
+        <div class="t-panel">
+          <div class="t-rows"><span></span><span></span><span></span><span></span></div>
+          <div class="t-ring"></div>
+        </div>
+      </div>
+      <div class="card-body">
+        <p class="num"><span>Sample 02</span><span>Product first</span></p>
+        <h2>The Revenue Operator</h2>
+        <p class="sub">Instrument · dark &amp; lime · data-led</p>
+        <p>Feels like software you log into. A live console with a real score, ranked leaks and one button. Positions Reachmark as a system, not a freelancer.</p>
+        <p class="best"><b>Best when</b>Attracting growth-minded owners and justifying a higher retainer with visible instrumentation.</p>
+        <span class="open">Open sample</span>
+      </div>
+    </a>
+
+    <a class="card" href="lineone.html">
+      <div class="thumb t3">
+        <div class="t-top"><span>Reachmark</span><span>Sample 03</span></div>
+        <div class="t-h">We design the moment someone decides to <i>trust you.</i></div>
+        <div class="t-rule">
+          <div><b>01</b><span>Review</span><span>No cost</span></div>
+          <div><b>02</b><span>Rebuild</span><span>Scoped</span></div>
+          <div><b>03</b><span>Care</span><span>Monthly</span></div>
+        </div>
+      </div>
+      <div class="card-body">
+        <p class="num"><span>Sample 03</span><span>Craft first</span></p>
+        <h2>Line One</h2>
+        <p class="sub">Typographic · off-white &amp; red · minimal</p>
+        <p>Built on one argument: the first line does the selling. Shows a before/after rewrite of real copy, which demonstrates skill instead of claiming it.</p>
+        <p class="best"><b>Best when</b>Winning design-literate clients who judge you by restraint and want a studio, not a dashboard.</p>
+        <span class="open">Open sample</span>
+      </div>
+    </a>
+  </div>
+
+  <div class="note-band"><b>How to judge these:</b> open each one on a phone, not just a desktop. They are built mobile-first — 390px is the real test. Then ask one question of each: <em>would a dental practice owner in Lekki understand the offer in five seconds and know what to do next?</em> Pick the direction that makes that true for the owner you can actually reach.</div>
+
+  <h2 class="sec">Which one to ship</h2>
+  <p class="sec-note">My recommendation, given where the business is today — no published client results yet, Google Business Profile live but producing no leads.</p>
+  <table>
+    <thead><tr><th>Direction</th><th>What it wins</th><th>What it costs you</th><th>Ship first?</th></tr></thead>
+    <tbody>
+      <tr><td>01 · Evidence Journal</td><td>Credibility with zero case studies. The report <em>is</em> the portfolio.</td><td>Needs real, careful writing on every sample. A sloppy sentence breaks the spell.</td><td><b>Yes — as the main site.</b></td></tr>
+      <tr><td>02 · Revenue Operator</td><td>Differentiation and perceived sophistication. Justifies retainers.</td><td>Console must look live and honest; a fake dashboard ages badly and invites scrutiny.</td><td>Use as the proposal/report experience, not the front door.</td></tr>
+      <tr><td>03 · Line One</td><td>Shows taste fast. Strong for referrals and design-aware buyers.</td><td>Assumes the visitor cares about craft more than outcomes — many local owners don't yet.</td><td>Keep as a landing page for referrals and portfolio posts.</td></tr>
+    </tbody>
+  </table>
+  <p class="pick"><b>Practical path:</b> ship 01 as the public site, borrow 02's console styling for the client-facing report and portal so the evidence feels like a product, and use 03's headline discipline everywhere. You do not need to choose one forever — but you do need one live page that asks for the review.</p>
+
+  <footer><span>Reachmark Digital © 2026 · Lagos, working remotely</span><a href="../docs/growth/first-clients.md">Read the first-clients plan →</a></footer>
+</div>
+</body>
+</html>
