@@ -402,7 +402,7 @@ def sitemap():
     base=settings()['public_base_url'].rstrip('/') or request.url_root.rstrip('/')
     now = datetime.now(timezone.utc).date().isoformat()
     # Core public pages + all 10 showcase samples — every indexable route for Google
-    paths = ['/','/about','/showcase','/enquire','/receptionist','/reviews','/pricing','/need','/sourcing','/sending','/sample-report','/privacy','/terms','/disclosure'] + [f'/showcase/{s["slug"]}' for s in SAMPLES]
+    paths = ['/','/review','/about','/showcase','/enquire','/receptionist','/reviews','/pricing','/need','/sourcing','/sending','/sample-report','/privacy','/terms','/disclosure'] + [f'/showcase/{s["slug"]}' for s in SAMPLES]
     urls = []
     for path in paths:
         loc = escape(base+path)
@@ -410,6 +410,7 @@ def sitemap():
         if path == '/': pri, freq = '1.0', 'weekly'
         elif path == '/showcase': pri, freq = '0.9', 'weekly'
         elif path.startswith('/showcase/'): pri, freq = '0.8', 'monthly'
+        elif path == '/review': pri, freq = '0.9', 'weekly'
         elif path == '/enquire': pri, freq = '0.7', 'monthly'
         else: pri, freq = '0.8', 'weekly'
         urls.append(f'<url><loc>{loc}</loc><lastmod>{now}</lastmod><changefreq>{freq}</changefreq><priority>{pri}</priority></url>')
@@ -828,6 +829,8 @@ from web.admin_activity import register_admin_activity
 register_admin_activity(app, db)
 from web.public_audit import register_public_audit
 register_public_audit(app, db, now, log)
+from web.review_offer import register_review_offer
+register_review_offer(app, db, now, log)
 from web.tickets import register_tickets
 register_tickets(app, db, now, log)
 from web.portal import register_portal

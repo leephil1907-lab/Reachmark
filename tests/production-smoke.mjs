@@ -16,7 +16,7 @@ try {
   const healthJson = await health.json();
   if (healthJson.status !== 'ok') throw new Error('healthz did not report ok');
 
-  for (const path of ['/', '/about', '/showcase', '/pricing', '/enquire', '/signin', '/signup', '/receptionist', '/robots.txt', '/sitemap.xml', '/static/manifest.webmanifest', '/static/sw.js']) {
+  for (const path of ['/', '/review', '/about', '/showcase', '/pricing', '/enquire', '/signin', '/signup', '/receptionist', '/robots.txt', '/sitemap.xml', '/static/manifest.webmanifest', '/static/sw.js']) {
     await expectStatus(path);
   }
 
@@ -31,6 +31,13 @@ try {
   if (!(await menuButton.isVisible())) throw new Error('mobile menu button is not visible at 390px');
   await menuButton.click();
   if (!(await page.locator('#pub-menu').isVisible())) throw new Error('mobile navigation did not open');
+
+  // The free review funnel is the campaign page: it must work one-handed at 390px.
+  await page.goto(base + '/review', { waitUntil: 'networkidle' });
+  if (!(await page.locator('#rv-form').isVisible())) throw new Error('review form is not visible on mobile');
+  if (!(await page.locator('#rv-url').isVisible())) throw new Error('review URL field is not visible on mobile');
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  if (overflow > 1) throw new Error('review page overflows horizontally by ' + overflow + 'px at 390px');
 
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(base + '/signin', { waitUntil: 'networkidle' });

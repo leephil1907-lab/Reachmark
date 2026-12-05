@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="{{ locale }}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{{ seo.title }}</title>
+<meta name="description" content="{{ seo.description }}">
+{% if seo.keywords %}<meta name="keywords" content="{{ seo.keywords }}">{% endif %}
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="{{ seo.canonical }}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Reachmark">
+<meta property="og:title" content="{{ seo.title }}">
+<meta property="og:description" content="{{ seo.description }}">
+<meta property="og:url" content="{{ seo.canonical }}">
+<meta property="og:image" content="{{ seo.og_image }}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ seo.title }}">
+<meta name="twitter:description" content="{{ seo.description }}">
+<meta name="twitter:image" content="{{ seo.og_image }}">
+<meta name="theme-color" content="#20251f">
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon-180.png" sizes="180x180">
+<link rel="manifest" href="/static/manifest.webmanifest">
+<link rel="stylesheet" href="/static/fonts.css">
+<link rel="stylesheet" href="/static/header.css">
+<link rel="stylesheet" href="/static/motion.css">
+<link rel="stylesheet" href="/static/xdesign.css">
+<link rel="stylesheet" href="/static/website-review.css">
+{% if structured %}<script type="application/ld+json">{{ structured|tojson }}</script>{% endif %}
+{% include '_theme_head.html' %}
+</head>
+<body class="x-site rv-page">
+{% include 'header-public.html' %}
+{% from '_icons.html' import icon %}
+<main id="main">
+  <section class="rv-hero">
+    <div class="x-wrap rv-hero-grid">
+      <div class="rv-hero-copy">
+        <p class="x-kicker"><span class="rv-dot" aria-hidden="true"></span> Free website review · Lagos &amp; remote</p>
+        <h1>Your website is quiet.<br><em>Your phone shouldn’t be.</em></h1>
+        <p class="rv-lede">Send one URL. We read the public page, rank the three places it loses enquiries, and show you the evidence — before anyone asks you for money.</p>
+        <form class="rv-form" id="rv-form" novalidate>
+          <label for="rv-url">Your website address</label>
+          <div class="rv-inputrow">
+            <span class="rv-scheme" aria-hidden="true">https://</span>
+            <input id="rv-url" name="url" type="text" inputmode="url" autocomplete="url" placeholder="yourbusiness.com" required aria-describedby="rv-hint">
+            <button class="x-btn lime" type="submit" id="rv-submit">{{ icon('scan', 18) }}<span>Check my site</span></button>
+          </div>
+          <p class="rv-hint" id="rv-hint">Public pages only. No account, no card. About 15 seconds. Prefer email? <a href="mailto:{{ support_email }}?subject=Free%20website%20review">Send the URL to {{ support_email }}</a>.</p>
+          <noscript><p class="rv-hint"><b>This check needs JavaScript.</b> Email the URL instead and a person will run it for you.</p></noscript>
+        </form>
+        <ul class="rv-trust">
+          <li>{{ icon('gauge', 16) }}<span>Measured, not guessed</span></li>
+          <li>{{ icon('shield-check', 16) }}<span>No account needed</span></li>
+          <li>{{ icon('file-text', 16) }}<span>Yours to keep</span></li>
+        </ul>
+      </div>
+
+      <aside class="rv-preview" aria-label="Example review layout">
+        <div class="rv-paper">
+          <div class="rv-paper-head"><span>Digital Opportunity Report</span><span class="rv-tag">Example</span></div>
+          <div class="rv-paper-title"><div><p>Prepared for</p><h2>Harbor &amp; Pine Dental</h2><small>Demo business · sample findings</small></div><div class="rv-paper-mark">71<small>/100</small></div></div>
+          <ul class="rv-paper-rows">
+            <li><b class="rv-st rv-st-bad">01</b><span><strong>No booking path on the first screen</strong><small>Measured on a 390px viewport</small></span><em>Fix first</em></li>
+            <li><b class="rv-st rv-st-warn">02</b><span><strong>Reviews sit three screens down</strong><small>Trust appears after the decision</small></span><em>Move up</em></li>
+            <li><b class="rv-st rv-st-ok">03</b><span><strong>HTTPS and a working phone link</strong><small>Keep this exactly as it is</small></span><em>Keep</em></li>
+          </ul>
+          <p class="rv-paper-foot">Illustrative layout. Live reviews contain only what was read from your page.</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="rv-result x-wrap" id="rv-result" hidden aria-live="polite" tabindex="-1">
+    <div class="rv-result-head"><p class="x-kicker">Measured review</p><h2 id="rv-result-title">Checking your page…</h2></div>
+    <div id="rv-result-body"></div>
+  </section>
+
+  <section class="rv-what">
+    <div class="x-wrap">
+      <p class="x-kicker">What the review actually is</p>
+      <h2>Three findings, ranked by what they cost you.</h2>
+      <div class="rv-what-grid">
+        <article><span class="rv-n">01</span><h3>The page, as a visitor meets it</h3><p>Title, headline, first screen, contact path, forms, mobile setup, speed and search basics — read from the public HTML at one moment.</p></article>
+        <article><span class="rv-n">02</span><h3>Evidence beside every line</h3><p>Each finding quotes what was measured: the HTTP status, the words on the page, the missing form. If the site blocks the check, we say so instead of inventing a fault.</p></article>
+        <article><span class="rv-n">03</span><h3>One clear next step</h3><p>You leave knowing what to fix first, what can wait, and what is already working. No 40-page PDF and no score you cannot verify.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="rv-how">
+    <div class="x-wrap rv-how-grid">
+      <div>
+        <p class="x-kicker">From URL to a decision</p>
+        <h2>Nothing is built on a guess.</h2>
+        <p class="rv-body">The review is the qualification. If the findings are not worth acting on, we will tell you that too — and you still keep the report.</p>
+        <a class="x-btn ghost" href="/sample-report">Open a full sample report {{ icon('arrow-right', 16) }}</a>
+      </div>
+      <ol class="rv-steps">
+        <li><span>1</span><div><b>You send the URL</b><p>No call needed to start. The check runs on the public page.</p></div></li>
+        <li><span>2</span><div><b>You read the evidence</b><p>Three ranked observations, the facts behind them, and a plain-English summary.</p></div></li>
+        <li><span>3</span><div><b>You decide what happens next</b><p>Fix it yourself, hand it to a developer, or ask us for a written scope.</p></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="rv-offer">
+    <div class="x-wrap">
+      <p class="x-kicker">If you want the work done</p>
+      <h2>Pick the smallest thing that moves the number.</h2>
+      <div class="rv-offer-grid">
+        <article class="rv-card">
+          <p class="rv-k">Review</p><h3>Free</h3>
+          <p>The measured review you just ran, plus a written copy by email. No obligation.</p>
+          <ul><li>Three ranked findings</li><li>Evidence and facts</li><li>Forwardable report link</li></ul>
+          <a class="x-btn ghost" href="#rv-form">Run the review</a>
+        </article>
+        <article class="rv-card rv-card-hot">
+          <p class="rv-k">Rebuild</p><h3>Scoped in writing</h3>
+          <p>Message, structure, mobile path and measurement for one site — or one conversion path.</p>
+          <ul><li>Copy and design</li><li>Forms and analytics</li><li>Verified on a real phone</li></ul>
+          <a class="x-btn lime" href="/enquire">Discuss a scope</a>
+        </article>
+        <article class="rv-card">
+          <p class="rv-k">Care</p><h3>By agreement</h3>
+          <p>Monthly checks, a ranked fix queue and a one-page scorecard. Stop when it stops paying.</p>
+          <ul><li>Monthly evidence pass</li><li>Priority fixes</li><li>No mystery retainer</li></ul>
+          <a class="x-btn ghost" href="/enquire?kind=Care%20plan">Ask about care</a>
+        </article>
+      </div>
+      <p class="rv-fine">No prices are promised before the review. Every scope and amount is confirmed in writing.</p>
+    </div>
+  </section>
+
+  <section class="rv-faq">
+    <div class="x-wrap rv-faq-grid">
+      <div><p class="x-kicker">Questions, answered plainly</p><h2>Before you send the URL.</h2></div>
+      <div class="rv-details">
+        <details><summary>Is it really free?</summary><p>Yes. The check reads public pages and returns three ranked findings. You are not asked for a card, and you do not need an account.</p></details>
+        <details><summary>Will you tell me how much money I am losing?</summary><p>No. That number would be a guess. We report what was measured — a missing enquiry path, a broken link, a page that never says what it does — and let you judge the cost.</p></details>
+        <details><summary>What if my site blocks the check?</summary><p>Then we say it blocked the check. That is inconclusive, not a fault, and we will not turn it into a finding.</p></details>
+        <details><summary>Who reads it?</summary><p>A person does. The automated check gathers the evidence; the reply comes from Reachmark, not a drip sequence.</p></details>
+        <details><summary>Do you work outside Lagos?</summary><p>Yes. The studio is in Lagos and works remotely. Reviews and rebuilds are handled the same way anywhere.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="rv-final">
+    <div class="x-wrap rv-final-in">
+      <div><p class="x-kicker">One URL. One honest look.</p><h2>Start with the page you already have.</h2></div>
+      <div class="rv-final-actions">
+        <a class="x-btn lime" href="#rv-form">Run the free review {{ icon('arrow-up-right', 16) }}</a>
+        <a class="rv-mail" href="mailto:{{ support_email }}">{{ support_email }}</a>
+      </div>
+    </div>
+  </section>
+</main>
+{% include 'footer-public.html' %}
+<script>
+(function(){
+  var form=document.getElementById('rv-form');
+  var input=document.getElementById('rv-url');
+  var result=document.getElementById('rv-result');
+  var body=document.getElementById('rv-result-body');
+  var title=document.getElementById('rv-result-title');
+  var submit=document.getElementById('rv-submit');
+  var token='';
+  if(!form||!result||!body) return;
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]);});}
+  function busy(on){submit.disabled=on; submit.classList.toggle('is-busy',on);}
+  function show(html,focus){
+    result.hidden=false;
+    body.innerHTML=html;
+    if(focus){result.focus({preventScroll:false}); result.scrollIntoView({behavior:'smooth',block:'start'});}
+  }
+  form.addEventListener('submit',async function(e){
+    e.preventDefault();
+    var url=(input.value||'').trim();
+    if(!url){input.focus();return;}
+    busy(true);
+    show('<p class="rv-wait">Reading the public page. This takes a few seconds…</p>',true);
+    title.textContent='Checking '+url.replace(/^https?:\/\//,'').replace(/\/$/,'');
+    try{
+      var r=await fetch('/api/public/review',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:url})});
+      var j=await r.json().catch(function(){return {};});
+      if(!r.ok){
+        show('<div class="rv-error"><b>'+(j.rate_limited?'Slow down for a moment.':'That check did not finish.')+'</b><p>'+esc(j.error||'The site may have blocked the check. That is inconclusive, not a fault.')+'</p></div>',false);
+        return;
+      }
+      token=j.token||'';
+      var facts=(j.facts||[]).map(function(f){return '<li>'+esc(f)+'</li>';}).join('');
+      var leaks=(j.leaks||[]).map(function(L,i){
+        var sev=(Number(L.weight)>=4?'high':(Number(L.weight)>=2?'medium':'low'));
+        return '<li class="rv-finding"><span class="rv-sev rv-sev-'+sev+'">0'+(i+1)+'</span><div><h3>'+esc(L.title||L.key)+'</h3><p>'+esc(L.leak||'')+'</p>'+(L.evidence&&L.evidence!==L.leak?'<small>Evidence: '+esc(L.evidence)+'</small>':'')+'</div></li>';
+      }).join('');
+      if(!leaks){leaks='<li class="rv-finding"><span class="rv-sev rv-sev-low">—</span><div><h3>No commercial gap measured</h3><p>Nothing in the labelled leak list was detected on the page we could read. That is an empty observation, not a clean bill of health.</p></div></li>';}
+      var story=j.narrative?'<p class="rv-story">'+esc(j.narrative)+'</p>':'';
+      var blocked=j.blocked?'<div class="rv-error"><b>This site blocked the check.</b><p>'+esc(j.error||j.reason||'That is inconclusive, not a fault.')+'</p></div>':'';
+      var capture=j.ask_copy&&token?
+        '<form class="rv-capture" id="rv-capture">'+
+          '<div class="rv-capture-copy"><h3>Want this saved and emailed to you?</h3><p>We will send this review link and keep a copy in the studio inbox. A person reads every request.</p></div>'+
+          '<div class="rv-capture-fields">'+
+            '<label for="rv-name">Your name<input id="rv-name" name="name" autocomplete="name" maxlength="120" placeholder="Ada Okafor"></label>'+
+            '<label for="rv-business">Business<input id="rv-business" name="business" autocomplete="organization" maxlength="200" placeholder="Okafor Dental"></label>'+
+            '<label for="rv-email">Email<input id="rv-email" name="email" type="email" autocomplete="email" maxlength="250" placeholder="you@business.com" required></label>'+
+            '<input type="text" name="company_url" tabindex="-1" autocomplete="off" class="rv-trap" aria-hidden="true">'+
+            '<label class="rv-consent"><input type="checkbox" id="rv-consent" required> <span>Reachmark may email me about this review. No newsletter.</span></label>'+
+            '<button class="x-btn lime" type="submit" id="rv-send">Email me the review</button>'+
+            '<p class="rv-hint">No account. The link is forwardable and expires after 30 days.</p>'+
+          '</div>'+
+        '</form>':'';
+      show('<div class="rv-result-meta"><span class="rv-live"><i></i> Measured just now</span><span class="rv-facts-label">'+esc(j.label||'Measured observations. Not a revenue forecast.')+'</span></div>'+
+        blocked+story+
+        '<div class="rv-result-grid"><div><h3 class="rv-sub">Ranked findings</h3><ol class="rv-findings">'+leaks+'</ol></div>'+
+        '<aside class="rv-facts"><h3 class="rv-sub">What was read</h3><ul>'+(facts||'<li>No facts were returned.</li>')+'</ul>'+
+        '<p class="rv-facts-note">A blocked or unreadable page is reported as inconclusive. It is never counted as a fault.</p></aside></div>'+
+        capture,true);
+      var cap=document.getElementById('rv-capture');
+      if(cap) cap.addEventListener('submit',async function(ev){
+        ev.preventDefault();
+        var btn=document.getElementById('rv-send');
+        var payload={
+          token:token,
+          name:(document.getElementById('rv-name')||{}).value||'',
+          business:(document.getElementById('rv-business')||{}).value||'',
+          email:(document.getElementById('rv-email')||{}).value||'',
+          consent:!!(document.getElementById('rv-consent')||{}).checked,
+          company_url:(cap.querySelector('[name=company_url]')||{}).value||''
+        };
+        btn.disabled=true; btn.textContent='Saving…';
+        try{
+          var cr=await fetch('/api/public/review/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+          var cj=await cr.json().catch(function(){return {};});
+          if(!cr.ok){btn.disabled=false;btn.textContent='Email me the review';cap.insertAdjacentHTML('beforeend','<p class="rv-capture-error">'+esc(cj.error||'That did not save. Try again.')+'</p>');return;}
+          cap.innerHTML='<div class="rv-saved"><b>Saved.</b><p>Your review is at <a href="'+esc(cj.report_url)+'">'+esc(cj.report_url)+'</a> — keep it or forward it. We will follow up from '+esc('{{ support_email }}')+' within two working days.</p></div>';
+        }catch(err){
+          btn.disabled=false;btn.textContent='Email me the review';
+          cap.insertAdjacentHTML('beforeend','<p class="rv-capture-error">This could not reach the server. Your review link above still works.</p>');
+        }
+      });
+    }catch(err){
+      show('<div class="rv-error"><b>This could not reach the server.</b><p>Try again in a moment.</p></div>',false);
+    }finally{busy(false);}
+  });
+})();
+</script>
+<script src="/static/pwa.js" defer></script>
+</body>
+</html>
