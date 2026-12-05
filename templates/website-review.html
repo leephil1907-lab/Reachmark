@@ -157,7 +157,7 @@
   </section>
 </main>
 {% include 'footer-public.html' %}
-<script>
+<script nonce="{{ csp_nonce }}">
 (function(){
   var form=document.getElementById('rv-form');
   var input=document.getElementById('rv-url');

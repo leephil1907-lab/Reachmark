@@ -65,10 +65,13 @@ class RevenueMachineSourceTests(unittest.TestCase):
             else:
                 self.assertEqual(keys, k, path.name)
 
-    def test_healthz_reports_volume_writable(self):
+    def test_healthz_stays_path_free_and_owner_health_has_detail(self):
         app = (ROOT / 'web' / 'app.py').read_text(encoding='utf-8')
-        self.assertIn('persist_writable', app)
-        self.assertIn('persist_path', app)
+        self.assertNotIn('persist_path', app)
+        self.assertNotIn('persist_writable', app)
+        health = (ROOT / 'web' / 'readiness.py').read_text(encoding='utf-8')
+        self.assertIn('/admin/health', health)
+        self.assertIn('persist_writable', health)
 
     def test_onboard_and_funnel_are_free_client_paths(self):
         billing = (ROOT / 'web' / 'billing.py').read_text(encoding='utf-8')

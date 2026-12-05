@@ -48,8 +48,9 @@ HUMAN_LINE = ('Of course. I have flagged this for the studio owner — they read
 # --------------------------------------------------------------------------- #
 # Storage
 # --------------------------------------------------------------------------- #
+from web import analytics
 from web.agent_tools import (ToolError, run_tool, tool_enquiry_list, tool_invoice_list,
-                                 tool_lead_list, tool_project_list, tool_stats)
+                             tool_lead_list, tool_project_list, tool_stats)
 
 
 def ensure_tables(db):
@@ -121,7 +122,7 @@ def _llm_phrase(ctx_settings, message, answer, intent):
     system = ('You are the front desk for a small website studio. Rephrase the approved answer below, warmly and '
               'briefly, in the visitor’s language. You must not add any fact, number, price, date, promise or claim '
               'that is not in the approved answer. Keep every figure identical. Two to four sentences. No emoji.')
-    text, meta = safe_complete(system, f'VISITOR: {message}\n\nAPPROVED ANSWER: {answer}', max_tokens=260, temperature=0.4)
+    text, meta = safe_complete(system, f'VISITOR: {message}\n\nAPPROVED ANSWER: {answer}', max_tokens=260, temperature=0.4, scope='receptionist')
     if not text:
         return None, {'used': False, 'reason': meta.get('reason', 'provider unavailable')}
     approved_numbers = set(re.findall(r'\d[\d,.]*', answer))
@@ -539,9 +540,7 @@ def register_receptionist(app, db, now, log, settings):
             'noindex': False,
         }
         gsv = os.getenv('GOOGLE_SITE_VERIFICATION', 'ClnMo7q76egyEoNRIagLZrMmf8G18w1zYFjTxS3QzQg').strip() or 'ClnMo7q76egyEoNRIagLZrMmf8G18w1zYFjTxS3QzQg'
-        ga_id = os.getenv('GOOGLE_ANALYTICS_ID', '').strip() or 'G-3T3SXLG2XT'
-        gt_id = os.getenv('GOOGLE_TAG_ID', '').strip() or 'GT-KVHJTVJ2'
-        gtm_id = os.getenv('GOOGLE_TAG_MANAGER_ID', '').strip()
+        ga_id, gt_id, gtm_id = analytics.ga_id(), analytics.gt_id(), analytics.gtm_id()
         faqs = []
         for topic in load_knowledge():
             if topic['qa']:

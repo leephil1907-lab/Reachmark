@@ -93,7 +93,7 @@
       '<label>Currency <input name="currency" maxlength="8" value="' + esc(book.currency || '') + '" placeholder="NGN, USD…"></label>' +
       packs.map(function (p, i) {
         return '<div class="pf-pack"><strong>' + esc(p.name) + '</strong>' +
-          '<input name="amount-' + i + '" inputmode="numeric" placeholder="Amount in whole units (empty = not set)" value="' +
+          '<input name="amount-' + i + '" inputmode="numeric" placeholder="Amount in whole units, e.g. 2500 or 2500.00 (empty = not set)" value="' +
           esc(p.amount == null ? '' : p.amount) + '">' +
           '<input type="hidden" name="id-' + i + '" value="' + esc(p.id) + '">' +
           '<input type="hidden" name="name-' + i + '" value="' + esc(p.name) + '">' +

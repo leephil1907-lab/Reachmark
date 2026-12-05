@@ -28,6 +28,17 @@ def validate_args(tool,args):
     except (ValidationError,SchemaError) as e: raise ValueError(_t('er_008', locale_now(), d=str(e.message)[:300]))
     except Exception: raise ValueError(_t('er_129', locale_now()))
 
+def display_money(value,currency='USD'):
+    """Format a whole-unit amount for a proposal/report (``USD 2,500.00``)."""
+    if value is None or str(value).strip()=='':
+        return ''
+    currency=(currency or 'USD').upper()
+    decimals=CURRENCIES.get(currency,2)
+    try:
+        return f'{currency} {Decimal(str(value)):,.{decimals}f}'
+    except (InvalidOperation,ValueError):
+        return f'{value} {currency}'.strip()
+
 def money(value,currency,optional=False):
     if optional and (value is None or str(value).strip()==''): return None
     try:

@@ -40,4 +40,9 @@ if os.getenv('APP_ENV') == 'production':
         sys.exit(1)
 sys.stderr.write('Reachmark env checks passed. Starting gunicorn on 0.0.0.0:%s\n' % os.getenv('PORT', '8000'))
 PY
-exec gunicorn --bind "0.0.0.0:${PORT:-8000}" --workers 1 --threads 4 --timeout 120 --access-logfile - --error-logfile - web.app:app
+# Two workers by default: one worker serialised every request, so a slow outbound
+# audit blocked the whole site. Threads keep SQLite reads concurrent; writes are
+# short and guarded by WAL + busy_timeout. Override with WEB_CONCURRENCY.
+exec gunicorn --bind "0.0.0.0:${PORT:-8000}" \
+  --workers "${WEB_CONCURRENCY:-2}" --threads "${GUNICORN_THREADS:-4}" \
+  --timeout 120 --access-logfile - --error-logfile - web.app:app

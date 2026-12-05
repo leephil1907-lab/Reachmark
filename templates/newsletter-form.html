@@ -4,7 +4,7 @@
 <button type="submit" style="padding:10px 16px;border-radius:9px;border:0;background:#d5f268;color:#0f1510;font-weight:800;font-size:13px;cursor:pointer;white-space:nowrap">{{ t('news.btn') }}</button>
 </form>
 <p data-newsletter-note style="font-size:11px;margin:6px 0 0;min-height:16px"></p>
-<script>
+<script nonce="{{ csp_nonce }}">
 (function(){
   var form=document.querySelector('[data-newsletter]');
   if(!form||form.dataset.bound)return;form.dataset.bound='1';

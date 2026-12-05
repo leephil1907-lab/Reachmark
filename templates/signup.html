@@ -1,4 +1,4 @@
-<!doctype html><html lang="{{ locale }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Create account · Reachmark</title><meta name="csrf-token" content="{{ csrf_token() }}"><link rel="stylesheet" href="/static/fonts.css"><style>
+<!doctype html><html lang="{{ locale }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Create account · Reachmark</title><meta name="csrf-token" content="{{ csrf_token() }}"><link rel="stylesheet" href="/static/fonts.css"><style nonce="{{ csp_nonce }}">
 *{box-sizing:border-box}html,body{margin:0;padding:0;width:100%;max-width:100vw;overflow-x:hidden}
 body{min-height:100vh;font-family:Manrope,Arial,sans-serif;background:#20251f;color:#f3f6f1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 16px;-webkit-font-smoothing:antialiased}
 #rm-progress{position:fixed;top:0;left:0;height:2px;width:0;background:#d5f268;z-index:200;pointer-events:none;transition:width .45s cubic-bezier(.22,1,.36,1),opacity .4s ease}
@@ -55,7 +55,7 @@ button[type=submit]:disabled{opacity:.65;cursor:wait;transform:none}
 </div>
 </main>
 <script src="/static/i18n.js"></script>
-<script>
+<script nonce="{{ csp_nonce }}">
 var T_=window.T||function(k,f){return f;};
 (function(){var b=document.getElementById('rm-progress');if(!b)return;b.className='on';function d(){b.classList.add('done');setTimeout(function(){b.remove();},450);}if(document.readyState==='complete')d();else window.addEventListener('load',d);})();
 const form=document.getElementById('signup-form'),msg=document.getElementById('msg');

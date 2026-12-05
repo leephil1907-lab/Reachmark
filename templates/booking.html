@@ -6,7 +6,7 @@
 <link rel="manifest" href="/static/manifest.webmanifest"/><link rel="icon" href="/static/icon.svg" type="image/svg+xml"/>
 <link rel="apple-touch-icon" href="/static/apple-touch-icon-180.png" sizes="180x180"/>
 <link rel="stylesheet" href="/static/fonts.css"/>
-<style>
+<style nonce="{{ csp_nonce }}">
 *{box-sizing:border-box}body{margin:0;font-family:Manrope,Arial,sans-serif;background:#eef6d1;color:#1a2315;min-height:100vh;display:grid;place-items:center;padding:24px}
 .shell{width:min(620px,100%);background:#fff;border:1px solid #e2e7d6;border-radius:24px;padding:36px 32px}
 .brand img{height:30px}.eyebrow{margin-top:14px;font-size:9px;letter-spacing:2px;color:#8c9c77}
@@ -53,7 +53,7 @@ button.send{width:100%;margin-top:18px;padding:14px;background:#0f1a0a;color:#ea
 </main>
 {% if slots %}
 <script src="/static/i18n.js" defer></script>
-<script>
+<script nonce="{{ csp_nonce }}">
 (function(){
 var pick=null,msg=document.getElementById('msg'),label=document.getElementById('slot-pick');
 document.querySelectorAll('.slot').forEach(function(b){

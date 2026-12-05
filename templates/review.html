@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="{{ site.theme.colors.bg if site else '#20251F' }}">
 <link rel="manifest" href="/static/manifest.webmanifest"><link rel="icon" href="/static/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/static/apple-touch-icon-180.png" sizes="180x180">
 <link rel="stylesheet" href="/static/review-site.css">
-<style>:root{--bg:{{ site.theme.colors.bg if site else '#F5F5EF' }};--surface:{{ site.theme.colors.surface if site else '#EDEFE6' }};--card:{{ site.theme.colors.card if site else '#ffffff' }};--ink:{{ site.theme.colors.ink if site else '#20251F' }};--muted:{{ site.theme.colors.muted if site else '#4b5544' }};--faint:{{ site.theme.colors.faint if site else '#7b866c' }};--accent:{{ site.theme.colors.accent if site else '#20251F' }};--accent-ink:{{ site.theme.colors.accent_ink if site else '#fff8ef' }};--line:{{ site.theme.colors.line if site else 'rgba(32,37,31,.22)' }};--soft:{{ site.theme.colors.soft if site else '#EDEFE6' }}}
+<style nonce="{{ csp_nonce }}">:root{--bg:{{ site.theme.colors.bg if site else '#F5F5EF' }};--surface:{{ site.theme.colors.surface if site else '#EDEFE6' }};--card:{{ site.theme.colors.card if site else '#ffffff' }};--ink:{{ site.theme.colors.ink if site else '#20251F' }};--muted:{{ site.theme.colors.muted if site else '#4b5544' }};--faint:{{ site.theme.colors.faint if site else '#7b866c' }};--accent:{{ site.theme.colors.accent if site else '#20251F' }};--accent-ink:{{ site.theme.colors.accent_ink if site else '#fff8ef' }};--line:{{ site.theme.colors.line if site else 'rgba(32,37,31,.22)' }};--soft:{{ site.theme.colors.soft if site else '#EDEFE6' }}}
 .nav .brand .mark{display:inline-flex;align-items:center}.nav .brand .mark svg{height:34px;width:34px;display:block;border-radius:8px}</style>
 <script src="https://sites.super.myninja.ai/_assets/ninja-daytona-script.js"></script>
 </head><body class="vibe-{{ site.theme.colors.vibe if site else 'sans' }}" data-token="{{ link.token }}">
@@ -159,7 +159,7 @@
 {% if lead.phone %}<div class="sticky-cta" id="sticky"><a class="sc-call" href="tel:{{ lead.phone|replace(' ','') }}">☎ {{ t('pc.call') }}</a>{% if wa %}<a class="sc-wa" href="https://wa.me/{{ wa }}">✆ {{ t('pc.wa') }}</a>{% endif %}</div>{% endif %}
 
 {% include 'locale-switcher.html' %}
-<script>(function(){var RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+<script nonce="{{ csp_nonce }}">(function(){var RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 var prog=document.getElementById('progress'),nav=document.getElementById('nav'),heroBg=document.getElementById('hero-bg'),stripBg=document.getElementById('strip-bg');
 function onScroll(){var h=document.documentElement,max=h.scrollHeight-h.clientHeight;if(prog)prog.style.width=(max>0?(h.scrollTop/max*100):0)+'%';if(nav)nav.classList.toggle('scrolled',h.scrollTop>10);if(heroBg&&!RM){heroBg.style.transform='translateY('+(h.scrollTop*.22)+'px)'}if(stripBg&&!RM){var r=stripBg.parentElement.getBoundingClientRect();stripBg.style.transform='translateY('+(-r.top*.12)+'px)'}}
 addEventListener('scroll',function(){requestAnimationFrame(onScroll)},{passive:true});onScroll();

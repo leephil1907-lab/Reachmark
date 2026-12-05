@@ -61,7 +61,7 @@
         {% for pack in proposal.packages or proposal.body.packages %}
         <li>
           <h3>{{ pack.name }}</h3>
-          <p>{% if pack.amount is not none and pack.amount != '' %}{{ pack.amount }}{% else %}{{ t('doc.price_ns') }}{% endif %}</p>
+          <p>{% if pack.amount is not none and pack.amount != '' %}{{ pack.amount|money(proposal.body.get('costs', {}).get('currency') or 'USD') }}{% else %}{{ t('doc.price_ns') }}{% endif %}</p>
           {% if pack.why %}<p>{{ pack.why }}</p>{% endif %}
           {% if pack.includes %}<p class="oe-note">{{ pack.includes | join(' · ') }}</p>{% endif %}
           {% if pack.caution %}<p class="oe-note">{{ pack.caution }}</p>{% endif %}

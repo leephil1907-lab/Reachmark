@@ -202,7 +202,7 @@
           {% for pack in asset.scope.packages %}
           <li>
             <h3>{{ pack.name }}</h3>
-            <p>{% if pack.amount is not none and pack.amount != '' %}{{ pack.amount }}{% if asset.scope.currency %} {{ asset.scope.currency }}{% endif %}{% else %}{{ t('doc.price_ns') }}{% endif %}</p>
+            <p>{% if pack.amount is not none and pack.amount != '' %}{{ pack.amount|money(asset.scope.currency or 'USD') }}{% else %}{{ t('doc.price_ns') }}{% endif %}</p>
             {% if pack.includes %}<p class="oe-note">{{ pack.includes | join(' · ') }}</p>{% endif %}
           </li>
           {% endfor %}

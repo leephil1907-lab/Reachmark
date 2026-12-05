@@ -3,9 +3,9 @@
 <head>
 {# AdSense site verification lives on the homepage only (Google checks it here); ad units stay off this page. #}
 {% if adsense_client %}<meta name="google-adsense-account" content="{{ adsense_client }}">
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ adsense_client }}" crossorigin="anonymous"></script>{% endif %}
-{% if gtm_id is defined and gtm_id %}<!-- Google Tag Manager --><script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','{{ gtm_id }}');</script>{% endif %}
-{% if ga_id is defined and ga_id %}<script async src="https://www.googletagmanager.com/gtag/js?id={{ ga_id }}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','{{ ga_id }}');{% if gt_id is defined and gt_id %}gtag('config','{{ gt_id }}');{% endif %}</script>{% endif %}
+<script async nonce="{{ csp_nonce }}" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ adsense_client }}" crossorigin="anonymous"></script>{% endif %}
+{% if gtm_id is defined and gtm_id %}<!-- Google Tag Manager --><script nonce="{{ csp_nonce }}">(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','{{ gtm_id }}');</script>{% endif %}
+{% if ga_id is defined and ga_id %}<script async src="https://www.googletagmanager.com/gtag/js?id={{ ga_id }}"></script><script nonce="{{ csp_nonce }}">window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','{{ ga_id }}');{% if gt_id is defined and gt_id %}gtag('config','{{ gt_id }}');{% endif %}</script>{% endif %}
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{{ seo.title if seo is defined and seo.title else 'Reachmark — Find potential. Make your mark.' }}</title>
@@ -347,12 +347,12 @@
 <script src="/static/magnet.js" defer></script>
 <script src="/static/dropdown.js"></script>
 <script src="/static/theme.js"></script>
-<script>
+<script nonce="{{ csp_nonce }}">
 /* Hero "Run a free check" → scroll to the URL check and put the cursor in the field. */
 document.querySelectorAll('a[href="#try-url"]').forEach(function(a){a.addEventListener('click',function(){
   setTimeout(function(){var i=document.getElementById('x-audit-url');if(i)i.focus({preventScroll:true})},450)})});
 </script>
-<script>
+<script nonce="{{ csp_nonce }}">
 (function(){
   var q=document.getElementById('x-q');
   var form=document.getElementById('x-search-form');
@@ -409,7 +409,7 @@ document.querySelectorAll('a[href="#try-url"]').forEach(function(a){a.addEventLi
   }
 })();
 </script>
-<script>
+<script nonce="{{ csp_nonce }}">
 (function(){
   var form=document.getElementById('x-audit-form');
   var out=document.getElementById('x-audit-out');
@@ -449,7 +449,7 @@ document.querySelectorAll('a[href="#try-url"]').forEach(function(a){a.addEventLi
   function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]);});}
 })();
 </script>
-<script>
+<script nonce="{{ csp_nonce }}">
 (function(){
   if(!window.matchMedia||matchMedia('(pointer: coarse)').matches||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   document.querySelectorAll('.ed-spot').forEach(function(el){
