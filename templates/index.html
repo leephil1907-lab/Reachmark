@@ -26,7 +26,7 @@
 </div>
 {% if not client_logged_in %}
 <div class="nav-group"><p class="nav-group-label">{{ t('ws.g_ops') }}</p>
-<button class="nav" data-page="crew" title="{{ t('ws.n_crew') }}"><span>✦</span>{{ t('ws.n_crew') }} <b id="crew-nav-badge"></b></button>
+<button class="nav" data-page="crew" data-priority="1" title="{{ t('ws.n_crew') }}"><span>✦</span>{{ t('ws.n_crew') }} <b id="crew-nav-badge"></b></button>
 <button class="nav" data-page="google-business" title="{{ t('ws.n_gbp') }}"><span>G</span>{{ t('ws.n_gbp') }}</button>
 <button class="nav" data-page="portfolio" title="{{ t('ws.n_portfolio') }}"><span>◨</span>{{ t('ws.n_portfolio') }}</button>
 <button class="nav" data-page="network" title="{{ t('ws.n_network') }}"><span>◈</span>{{ t('ws.n_network') }}</button>
