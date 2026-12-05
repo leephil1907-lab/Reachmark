@@ -1,0 +1,47 @@
+{% extends 'portal/base.html' %}
+{% block content %}
+<p class="portal-kicker">Decisions</p>
+<h1>Proposals</h1>
+<p class="portal-lede">A proposal is a draft until you accept a package. Acceptance creates a draft contract, project and — where a price is set — a draft invoice. It does not sign the contract for you.</p>
+
+{% if accepted_token %}
+<div class="portal-alert good" role="status">
+  <b>Acceptance recorded.</b> Your project and draft documents are now in the portal. The exact package, amount, consent text, timestamp and identity were saved to the acceptance record.
+</div>
+{% endif %}
+
+{% if proposals %}
+<div class="portal-grid" style="gap:14px">
+  {% for prop in proposals %}
+  <article class="portal-card">
+    <div class="portal-split">
+      <div>
+        <p class="portal-kicker" style="margin-bottom:4px">{{ prop.business or 'Your business' }}</p>
+        <h2 style="margin-bottom:6px">{{ prop.body.title or 'Draft proposal' }}</h2>
+        <p class="portal-muted" style="margin:0">
+          {{ prop.created[:10] }} · {% if prop.acceptance %}accepted {{ prop.acceptance.created[:10] }}{% else %}{{ prop.status or 'Draft' }}{% endif %}
+          {% if prop.packages %}· {{ prop.packages | length }} package{% if prop.packages | length != 1 %}s{% endif %}{% endif %}
+        </p>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        {% if prop.acceptance %}<span class="portal-chip good">Accepted</span>{% else %}<span class="portal-chip warn">Decision needed</span>{% endif %}
+        <a class="portal-btn small {% if prop.acceptance %}ghost{% endif %}" href="/portal/proposals/{{ prop.token }}">{% if prop.acceptance %}View record{% else %}Review and accept{% endif %}</a>
+      </div>
+    </div>
+    {% if prop.acceptance %}
+    <hr class="portal-hr">
+    <p class="portal-note" style="margin:0">
+      {{ prop.acceptance.package_name or 'Package' }} · {{ money(prop.acceptance.amount_minor, prop.acceptance.currency) }} ·
+      consent {{ prop.acceptance.consent_version }} · scope hash {{ prop.acceptance.scope_hash[:16] }}…
+    </p>
+    {% endif %}
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<section class="portal-empty">
+  <h3>No proposals yet</h3>
+  <p>A proposal is written only after a measured report. Reachmark will notify you when one is ready to review.</p>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends 'portal/base.html' %}
+{% block content %}
+<p class="portal-kicker">Money</p>
+<h1>Invoices</h1>
+<p class="portal-lede">Every amount below comes from an accepted package or a document created in the workspace. Nothing is estimated on this page.</p>
+
+{% if invoices %}
+<div class="portal-card" style="padding:8px 6px">
+  <table class="portal-table">
+    <thead><tr><th>Invoice</th><th>Status</th><th>Issued</th><th class="num">Total</th><th></th></tr></thead>
+    <tbody>
+      {% for inv in invoices %}
+      <tr>
+        <td><b>{{ inv.number }}</b>{% if inv.lead_id %}<br><span class="portal-muted">{{ inv.client_name }}</span>{% endif %}</td>
+        <td><span class="portal-chip {% if inv.status == 'Paid' %}good{% elif inv.status == 'Overdue' %}bad{% else %}warn{% endif %}">{{ inv.status }}</span></td>
+        <td>{{ inv.issue_date or '—' }}</td>
+        <td class="num">{{ money(inv.total_minor, inv.currency) }}</td>
+        <td class="num"><a class="portal-link" href="/api/documents/invoice/{{ inv.id }}.pdf">PDF</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="portal-note" style="margin-top:16px">Payment instructions are on the invoice PDF. If a payment is missing from this list, send a message with the reference.</p>
+{% else %}
+<section class="portal-empty">
+  <h3>No invoices</h3>
+  <p>An invoice is created only when an accepted package has a price. Empty means there is nothing to pay yet.</p>
+  <a class="portal-link" href="/portal/proposals">Review proposals</a>
+</section>
+{% endif %}
+{% endblock %}

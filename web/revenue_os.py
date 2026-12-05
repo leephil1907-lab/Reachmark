@@ -1327,18 +1327,22 @@ def advance_to_proposal(db, lead, now):
     return {'steps': steps, 'proposal_url': prop_url, 'prototype_url': proto_url, 'sent': False}
 
 
-def accept_proposal(db, lead, now, package_id='growth'):
+def accept_proposal(db, lead, now, package_id='growth', proposal_id=None, package=None, currency=None):
     """Proposal → contract → project → invoice. Invoice only if the price book has an amount."""
     from web.platform import price_book
     stamp = now()
     book = price_book(db)
     packs = book.get('packages') or []
-    pack = next((p for p in packs if p.get('id') == package_id), None) or next(iter(packs), {})
+    pack = package or next((p for p in packs if p.get('id') == package_id), None) or next(iter(packs), {})
     amount = pack.get('amount') if pack and pack.get('amount') not in (None, '') else None
-    currency = (book.get('currency') or 'USD')[:8]
+    currency = (currency or book.get('currency') or 'USD')[:8]
     with db() as c:
-        prop = c.execute('SELECT * FROM generated_proposals WHERE lead_id=? ORDER BY created DESC LIMIT 1',
-                         (lead['id'],)).fetchone()
+        if proposal_id:
+            prop = c.execute('SELECT * FROM generated_proposals WHERE id=? AND lead_id=?',
+                             (proposal_id, lead['id'])).fetchone()
+        else:
+            prop = c.execute('SELECT * FROM generated_proposals WHERE lead_id=? ORDER BY created DESC LIMIT 1',
+                             (lead['id'],)).fetchone()
     if not prop:
         return {'error': 'No draft proposal on this lead. Advance to a proposal first.'}, 400
     cid = uuid.uuid4().hex
@@ -1389,7 +1393,8 @@ def accept_proposal(db, lead, now, package_id='growth'):
     if iid:
         log_event(db, lead['id'], 'invoice', 'invoice', iid, f'Draft invoice {amount} {currency}', now)
     return {
-        'contract_id': cid, 'project_id': pid, 'invoice_id': iid,
+        'contract_id': cid, 'project_id': pid, 'invoice_id': iid, 'proposal_id': prop['id'],
+        'package_id': pack.get('id'), 'package_name': pack.get('name') or '',
         'amount': amount, 'currency': currency,
         'note': ('Invoice created from the price book amount — still a draft, not a forecast.'
                  if iid else 'No invoice: the price book has no amount for this package.'),

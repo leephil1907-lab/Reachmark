@@ -189,7 +189,7 @@ def headers(r):
     private_paths = (
         '/api/', '/preview/', '/unsubscribe/', '/workspace', '/dashboard',
         '/admin', '/signin', '/signup', '/client-login', '/forgot', '/reset',
-        '/verify', '/magic-link', '/login', '/logout',
+        '/verify', '/magic-link', '/login', '/logout', '/portal',
     )
     if request.path.startswith(private_paths):
         r.headers['X-Robots-Tag'] = 'noindex, nofollow, noarchive, nosnippet'
@@ -830,6 +830,8 @@ from web.public_audit import register_public_audit
 register_public_audit(app, db, now, log)
 from web.tickets import register_tickets
 register_tickets(app, db, now, log)
+from web.portal import register_portal
+register_portal(app, db, now, log)
 from web.onboard import register_onboard
 register_onboard(app, db, now, log, search_save, CATEGORIES)
 from web.revenue_os import register_revenue_os

@@ -502,7 +502,7 @@ def build_proposal_body(lead, report, packs, prototype, fit):
     return {
         'business': {'name': lead.get('name'), 'city': lead.get('city'), 'category': lead.get('category'),
                      'website': lead.get('website')},
-        'problems': [{'title': i.get('title'), 'leak': i.get('leak'), 'source': i.get('source')} for i in leaks],
+        'problems': [{'title': i.get('title'), 'leak': i.get('leak'), 'source': i.get('source'), 'severity': i.get('severity'), 'effort': i.get('effort')} for i in leaks],
         'evidence': evidence,
         'solution': solution,
         'fit': fit,

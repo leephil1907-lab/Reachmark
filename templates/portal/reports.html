@@ -1,0 +1,47 @@
+{% extends 'portal/base.html' %}
+{% block content %}
+<p class="portal-kicker">Measured evidence</p>
+<h1>Reports</h1>
+<p class="portal-lede">Every report is a dated snapshot of what a visitor would have seen and what a plain HTTP check could prove. It is evidence, not a revenue forecast or a claim that work is needed.</p>
+
+{% if reports %}
+<div class="portal-grid" style="gap:14px">
+  {% for report in reports %}
+  <article class="portal-card">
+    <div class="portal-split">
+      <div>
+        <p class="portal-kicker" style="margin-bottom:4px">{{ report.business }}</p>
+        <h2 style="margin-bottom:6px">{{ report.leak_count }} observed {% if report.leak_count == 1 %}gap{% else %}gaps{% endif %}</h2>
+        <p class="portal-muted" style="margin:0">
+          {{ report.priority }} priority · score {{ report.score }}/100 · saved {{ report.created[:10] }}
+          {% if report.views %}· {{ report.views }} view{% if report.views != 1 %}s{% endif %}{% endif %}
+        </p>
+      </div>
+      <a class="portal-btn small" href="/o/{{ report.token }}">Open report</a>
+    </div>
+    {% if report.leaks %}
+    <hr class="portal-hr">
+    <ul class="portal-list">
+      {% for leak in report.leaks[:3] %}
+      <li class="portal-row" style="grid-template-columns:1fr;padding:12px 14px">
+        <span>
+          <b>{{ leak.title }}</b>
+          <span>{{ leak.reason or leak.leak }}</span>
+        </span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% if report.leaks | length > 3 %}
+    <p class="portal-note" style="margin:10px 0 0">Plus {{ report.leaks | length - 3 }} more finding{% if report.leaks | length - 3 != 1 %}s{% endif %} inside the report.</p>
+    {% endif %}
+    {% endif %}
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<section class="portal-empty">
+  <h3>No reports yet</h3>
+  <p>When Reachmark checks your listed website, the saved observation appears here with screenshots where the checker could render the page.</p>
+</section>
+{% endif %}
+{% endblock %}

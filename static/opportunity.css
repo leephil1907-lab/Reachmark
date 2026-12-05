@@ -112,3 +112,32 @@
 .oe-evidence span{color:#68745e}
 .oe-fix{background:#f1f6e5;border:1px solid #dce8c2;color:#28351f}
 .oe-fix span{color:#4b6c20}
+
+/* Rendered evidence + before/after (audit engine v2) */
+.oe-capture{margin:32px 0 8px;padding:24px;background:#fff;border:1px solid #e4e8dc;border-radius:20px}
+.oe-capture h2{margin-top:4px}
+.oe-shots{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px;align-items:start;margin:16px 0 12px}
+.oe-shots figure{margin:0;border:1px solid #e4e8dc;border-radius:14px;overflow:hidden;background:#f5f7f0}
+.oe-shots img{display:block;width:100%;height:auto}
+.oe-shots figcaption{padding:9px 12px;font-size:12px;color:#5c6658;border-top:1px solid #e4e8dc;background:#fff}
+.oe-shot-mobile img{max-height:620px;object-fit:cover;object-position:top}
+.oe-capture-missing{background:#f7f9f1;border:1px dashed #ccd6bd;border-radius:12px;padding:12px 14px;margin:24px 0}
+.oe-leak-head{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;margin-bottom:6px}
+.oe-leak-head h3{margin:0}
+.oe-tag{flex:0 0 auto;font:750 10px/1 Manrope,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:6px 9px;border-radius:999px;border:1px solid #d7ded0;color:#4e574c;background:#f7f9f1}
+.oe-tag-high{background:#fdeee8;border-color:#f3c9bb;color:#8b3524}
+.oe-tag-medium{background:#fbf5e2;border-color:#ead9a8;color:#6a5a16}
+.oe-tag-low{background:#f2f6ec;border-color:#d7e2cc;color:#4b6c20}
+.oe-beforeafter{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 6px}
+.oe-beforeafter>div{padding:11px 12px;border-radius:10px;background:#f5f7f0;border:1px solid #e4e8dc;font-size:13px;line-height:1.6}
+.oe-beforeafter>div:last-child{background:#f1f6e5;border-color:#dce8c2}
+.oe-beforeafter small{display:block;margin-bottom:4px;font:750 10px/1.35 Manrope,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#68745e}
+.oe-beforeafter p{margin:0!important;color:inherit}
+@media(max-width:640px){
+  .oe-shots,.oe-beforeafter{grid-template-columns:1fr}
+  .oe-capture{padding:18px}
+}
+.oe-accepted{display:inline-block;margin:6px 0 0;padding:12px 16px;border-radius:999px;background:#eef6d1;border:1px solid #d8e9b8;color:#2d4a0a;font-weight:650;font-size:14px}
+.oe-pages{margin-top:12px;border-top:1px solid var(--line-2);padding-top:10px}
+.oe-pages summary{cursor:pointer;font-weight:650;font-size:13px;color:#4b6c20}
+.oe-pages ul{margin:8px 0 0;padding-left:18px;font-size:13px;line-height:1.65;color:#414b3d}

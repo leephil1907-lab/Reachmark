@@ -1,0 +1,3 @@
+# Optional rendered-evidence toolchain for the audit engine.
+# Not installed by default: the HTTP probe remains the always-available path.
+playwright>=1.48,<2

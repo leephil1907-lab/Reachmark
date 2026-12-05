@@ -1,0 +1,118 @@
+{% extends 'portal/base.html' %}
+{% block content %}
+<p class="portal-kicker">Your workspace</p>
+<h1>{{ client.name or 'Welcome back' }}</h1>
+<p class="portal-lede">
+  Everything Reachmark has measured, proposed and delivered for
+  {% if active_project %}{{ active_project.title.split(' — ')[0] }}{% else %}your business{% endif %} lives here.
+  Start with a report, review a proposal, or check what is happening on the build.
+</p>
+
+<div class="portal-grid three" style="margin-bottom:24px">
+  <article class="portal-card">
+    <span class="portal-stat-label">Latest report score</span>
+    {% if latest_report %}
+    <span class="portal-stat">{{ latest_report.score }}<small>/100</small></span>
+    <p class="portal-muted">{{ latest_report.leak_count }} observed {% if latest_report.leak_count == 1 %}gap{% else %}gaps{% endif %} · {{ latest_report.priority }} priority</p>
+    <a class="portal-link" href="/o/{{ latest_report.token }}">Open the full report</a>
+    {% else %}
+    <span class="portal-stat">—</span>
+    <p class="portal-muted">No report has been saved yet. Reachmark runs a live check before proposing work.</p>
+    {% endif %}
+  </article>
+  <article class="portal-card">
+    <span class="portal-stat-label">Open proposals</span>
+    <span class="portal-stat">{{ proposals | selectattr('status', 'ne', 'accepted') | list | length }}</span>
+    <p class="portal-muted">Acceptance records the package, amount and consent in your portal.</p>
+    <a class="portal-link" href="/portal/proposals">Review proposals</a>
+  </article>
+  <article class="portal-card">
+    <span class="portal-stat-label">Current stage</span>
+    <span class="portal-stat" style="font-size:24px;letter-spacing:-.02em">{{ active_project.stage if active_project else 'Not started' }}</span>
+    <p class="portal-muted">{% if active_project %}{{ active_project.next_action or 'Scope confirmed with you at the next step.' }}{% else %}A project opens only after you accept a proposal.{% endif %}</p>
+    {% if active_project %}<a class="portal-link" href="/portal/projects/{{ active_project.id }}">Open the project</a>{% endif %}
+  </article>
+</div>
+
+{% if active_project or open_invoice or proposals %}
+<div class="portal-grid two">
+  <section class="portal-card wash" aria-labelledby="next-title">
+    <p class="portal-kicker">Next action</p>
+    <h2 id="next-title">
+      {% if open_invoice %}An invoice is waiting
+      {% elif proposals and proposals[0].status != 'accepted' %}A proposal needs your decision
+      {% elif active_project and active_project.stage == 'Delivered' %}Your build is delivered
+      {% else %}Keep the build moving{% endif %}
+    </h2>
+    {% if open_invoice %}
+    <p>{{ open_invoice.number }} · {{ money(open_invoice.total_minor, open_invoice.currency) }} · {{ open_invoice.status }}. The PDF is the document of record.</p>
+    <a class="portal-btn" href="/api/documents/invoice/{{ open_invoice.id }}.pdf">Open the invoice PDF</a>
+    {% elif proposals and proposals[0].status != 'accepted' %}
+    <p>“{{ proposals[0].body.title or 'Draft proposal' }}” is ready. Nothing opens until you accept it, and acceptance is recorded with a timestamp.</p>
+    <a class="portal-btn" href="/portal/proposals/{{ proposals[0].token }}">Review the proposal</a>
+    {% elif active_project %}
+    <p>{{ active_project.next_action or 'Reachmark will update this project as the next milestone is reached.' }}</p>
+    <a class="portal-btn" href="/portal/projects/{{ active_project.id }}">Open the project</a>
+    {% endif %}
+  </section>
+
+  <section class="portal-card" aria-labelledby="doc-title">
+    <p class="portal-kicker">Documents</p>
+    <h2 id="doc-title">Signed, sent, stored</h2>
+    <ul class="portal-list">
+      {% if latest_report %}
+      <li><a class="portal-row" href="/o/{{ latest_report.token }}"><span><b>Digital Opportunity Report</b><span>{{ latest_report.created[:10] }} · {{ latest_report.leak_count }} findings</span></span><span class="portal-chip">Read</span></a></li>
+      {% endif %}
+      {% for inv in invoices[:2] %}
+      <li><a class="portal-row" href="/api/documents/invoice/{{ inv.id }}.pdf"><span><b>Invoice {{ inv.number }}</b><span>{{ inv.status }} · {{ money(inv.total_minor, inv.currency) }}</span></span><span class="portal-chip">PDF</span></a></li>
+      {% endfor %}
+      {% if active_project %}
+      <li><a class="portal-row" href="/portal/projects/{{ active_project.id }}"><span><b>{{ active_project.title }}</b><span>Stage: {{ active_project.stage }}</span></span><span class="portal-chip">Project</span></a></li>
+      {% endif %}
+    </ul>
+  </section>
+</div>
+{% else %}
+<section class="portal-empty" style="margin-top:8px">
+  <h3>Nothing is waiting on you</h3>
+  <p style="margin:0">Reachmark will post the next measured report or proposal here. You can ask a question at any time from Messages.</p>
+</section>
+{% endif %}
+
+{% if proposals %}
+<section style="margin-top:32px" aria-labelledby="proposal-title">
+  <div class="portal-split" style="align-items:center;margin-bottom:12px">
+    <h2 id="proposal-title" style="margin:0">Recent proposals</h2>
+    <a class="portal-link" href="/portal/proposals">All proposals</a>
+  </div>
+  <ul class="portal-list">
+    {% for prop in proposals %}
+    <li>
+      <a class="portal-row" href="/portal/proposals/{{ prop.token }}">
+        <span>
+          <b>{{ prop.body.title or 'Draft proposal' }}</b>
+          <span>{{ prop.created[:10] }} · {% if prop.status == 'accepted' %}Accepted{% else %}{{ prop.status or 'Draft' }}{% endif %}</span>
+        </span>
+        <span>{% if prop.status == 'accepted' %}<span class="portal-chip good">Accepted</span>{% else %}<span class="portal-chip warn">Needs review</span>{% endif %}</span>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{% if acceptances %}
+<section style="margin-top:32px" aria-labelledby="accept-title">
+  <h2 id="accept-title">Recorded acceptance</h2>
+  <p class="portal-note">Keep this record. It is the audit trail for what was accepted, when, and by whom.</p>
+  <div class="portal-timeline">
+    {% for a in acceptances %}
+    <article class="ok">
+      <b>{{ a.package_name or 'Package' }} · {{ money(a.amount_minor, a.currency) }}</b>
+      <small>{{ a.created[:19] }} · consent {{ a.consent_version }} · hash {{ a.scope_hash[:12] }}…</small>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

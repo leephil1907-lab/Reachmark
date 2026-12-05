@@ -1,0 +1,52 @@
+{% extends 'portal/base.html' %}
+{% block content %}
+<p class="portal-kicker">Support</p>
+<h1>Messages</h1>
+<p class="portal-lede">Questions about a finding, a package or the build? Send them here and they arrive in the Reachmark workspace with your account attached.</p>
+
+{% if sent %}
+<div class="portal-alert good" role="status"><b>Message sent.</b> Reachmark replies to {{ client.email }}. The thread stays listed below.</div>
+{% endif %}
+{% if error %}
+<div class="portal-alert bad" role="alert">{% if error == 'short' %}Write a subject and a message of at least 8 characters.{% else %}Support is unavailable right now. Email support instead.{% endif %}</div>
+{% endif %}
+
+<div class="portal-grid two">
+  <section class="portal-card" aria-labelledby="send-title">
+    <h2 id="send-title">Send a message</h2>
+    <form method="post" action="/portal/support" class="portal-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="portal-field">
+        <label for="subject">Subject</label>
+        <input id="subject" name="subject" required minlength="3" maxlength="160" placeholder="Question about the proposal">
+      </div>
+      <div class="portal-field">
+        <label for="body">Message</label>
+        <textarea id="body" name="body" required minlength="8" maxlength="4000" placeholder="Tell us what you need."></textarea>
+      </div>
+      <div><button class="portal-btn lime" type="submit">Send to Reachmark</button></div>
+    </form>
+  </section>
+
+  <section class="portal-card" aria-labelledby="threads-title">
+    <h2 id="threads-title">Your messages</h2>
+    {% if tickets %}
+    <ul class="portal-list">
+      {% for ticket in tickets %}
+      <li>
+        <div class="portal-row" style="grid-template-columns:1fr">
+          <span>
+            <b>{{ ticket.subject }}</b>
+            <span>{{ ticket.created[:16] }} · {{ ticket.status }}</span>
+            <span style="margin-top:6px;color:var(--ink-2);white-space:pre-line">{{ ticket.body }}</span>
+          </span>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="portal-note">No messages yet. A reply from Reachmark appears in this list.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

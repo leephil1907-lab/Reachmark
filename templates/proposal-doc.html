@@ -33,7 +33,10 @@
       <ol class="oe-leaks">
         {% for item in proposal.body.problems %}
         <li>
-          <h3>{{ item.title }}</h3>
+          <div class="oe-leak-head">
+            <h3>{{ item.title }}</h3>
+            {% if item.severity %}<span class="oe-tag oe-tag-{{ item.severity|lower }}">{{ item.severity }}</span>{% endif %}
+          </div>
           <p>{{ item.leak }}</p>
           <small>{{ item.source }}</small>
         </li>
@@ -98,7 +101,13 @@
       <h2>{{ t('doc.next') }}</h2>
       <p>{{ proposal.body.terms }}</p>
       <p class="oe-note">{{ t('doc.draft') }}</p>
-      <a class="x-btn lime" href="/enquire">{{ t('doc.accept') }}</a>
+      {% if proposal.status == 'accepted' %}
+      <p class="oe-accepted">{{ t('doc.accepted_yes') }}</p>
+      {% else %}
+      <p class="oe-note">{{ t('doc.accept_note') }}</p>
+      <a class="x-btn lime" href="/portal/proposals/{{ proposal.token }}">{{ t('doc.accept') }}</a>
+      <p class="oe-note"><a href="/signin?next=/portal/proposals/{{ proposal.token }}">Sign in to review and accept</a></p>
+      {% endif %}
     </section>
   </main>
   <footer class="oe-foot">{{ t('doc.foot_prop') }}</footer>
