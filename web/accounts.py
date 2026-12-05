@@ -626,14 +626,29 @@ f.onsubmit=async e=>{{e.preventDefault();msg.style.display='none';const pw=docum
                     invoices = [dict(r) for r in c.execute('SELECT * FROM invoices WHERE lower(client_email)=lower(?) ORDER BY updated DESC', (user['email'],))]
                 except Exception:
                     pass
-            enquiries = []
-            # include any enquiries? Not per user in this schema
+            def rows(table, where, args):
+                if not c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (table,)).fetchone():
+                    return []
+                try:
+                    return [dict(r) for r in c.execute(f'SELECT * FROM {table} WHERE {where}', args)]
+                except Exception:
+                    return []
+            leads = rows('leads', 'owner_user_id=?', (cid,))
+            enquiries = rows('enquiries', 'lower(email)=lower(?)', (user['email'],)) if user['email'] else []
+            payments = rows('payments', 'user_id=? OR lower(email)=lower(?)', (cid, user['email'] or ''))
+            contracts = rows('contracts', 'lower(email)=lower(?)', (user['email'] or '',))
+            tickets = rows('support_tickets', 'user_id=? OR lower(email)=lower(?)', (cid, user['email'] or ''))
             out = {
                 'account': {'id': user['id'], 'email': user['email'], 'name': user['name'], 'created': user['created'], 'email_verified': bool(user['email_verified'])},
+                'leads': leads,
+                'enquiries': enquiries,
                 'projects': projects,
                 'invoices': invoices,
+                'payments': payments,
+                'contracts': contracts,
+                'support_tickets': tickets,
                 'exported_at': now_iso(),
-                'notice': 'Reachmark account export — private to you.'
+                'notice': 'Reachmark account export — private to you. Includes every category of personal data linked to this account.'
             }
         return jsonify(out)
 
@@ -648,10 +663,47 @@ f.onsubmit=async e=>{{e.preventDefault();msg.style.display='none';const pw=docum
         if confirm not in ('close','delete','confirm'):
             return jsonify(error=_t('au.e_close', locale_now())),400
         with db() as c:
-            c.execute('UPDATE users SET is_active=0, updated=? WHERE id=?', (now_iso(), cid))
-        log('account', f'Client account closed: {cid}')
+            user = c.execute('SELECT id,email FROM users WHERE id=?', (cid,)).fetchone()
+            if not user:
+                session.clear()
+                return jsonify(error=_t('au.e_noacct', locale_now())),404
+            email = user['email']
+            lead_ids = [r['id'] for r in c.execute('SELECT id FROM leads WHERE owner_user_id=?', (cid,))]
+            # Erase the personal workbook first; financial records are retained
+            # (and anonymised) because invoices/contracts must survive for tax.
+            if lead_ids:
+                marks = ','.join('?' for _ in lead_ids)
+                for table in ('memory_events', 'timing_signals', 'opportunity_reports',
+                              'generated_proposals', 'prototypes', 'site_audits'):
+                    if c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (table,)).fetchone():
+                        c.execute(f'DELETE FROM {table} WHERE lead_id IN ({marks})', lead_ids)
+                if c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='sends'").fetchone():
+                    c.execute(f'DELETE FROM sends WHERE lead_id IN ({marks})', lead_ids)
+            c.execute('DELETE FROM leads WHERE owner_user_id=?', (cid,))
+            for table in ('jobs',):
+                if c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (table,)).fetchone():
+                    c.execute(f'DELETE FROM {table} WHERE owner_user_id=?', (cid,))
+            if email:
+                c.execute('DELETE FROM enquiries WHERE lower(email)=lower(?)', (email,))
+            # Keep invoice/contract rows for statutory records but strip the identity.
+            for table, name_col, email_col in (('invoices', 'client_name', 'client_email'),
+                                                ('contracts', 'client', 'email')):
+                if not c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (table,)).fetchone():
+                    continue
+                cols = {row[1] for row in c.execute(f'PRAGMA table_info({table})')}
+                if email_col in cols:
+                    c.execute(f"UPDATE {table} SET {name_col}='Deleted account' WHERE lower({email_col})=lower(?)", (email,))
+                    c.execute(f"UPDATE {table} SET {email_col}=NULL WHERE lower({email_col})=lower(?)", (email,))
+            if c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='projects'").fetchone():
+                cols = {row[1] for row in c.execute('PRAGMA table_info(projects)')}
+                if 'client_user_id' in cols:
+                    c.execute("UPDATE projects SET title='Deleted account project' WHERE client_user_id=?", (cid,))
+            c.execute('DELETE FROM magic_link_tokens WHERE user_id=?', (cid,))
+            c.execute('UPDATE users SET email=?, name=?, password_hash=NULL, is_active=0, updated=? WHERE id=?',
+                      (f'deleted+{cid}@removed.invalid', 'Deleted account', now_iso(), cid))
+        log('account', f'Client account closed and personal data erased: {cid}')
         session.clear()
-        return jsonify(ok=True)
+        return jsonify(ok=True, erased=True)
 
     @app.get('/api/clients')
     def list_clients():

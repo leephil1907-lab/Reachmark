@@ -34,7 +34,7 @@
   </form>
 </main>
 {% include 'footer-public.html' %}
-<script>
+<script nonce="{{ csp_nonce }}">
 document.getElementById('need-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   const fd = new FormData(e.target);

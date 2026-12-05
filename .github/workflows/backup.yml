@@ -1,0 +1,43 @@
+name: Off-host database backup
+
+# The production database is one SQLite file on a Railway volume. A snapshot on
+# that same volume is not a backup, so this schedule asks the deployed app to run
+# scripts/backup.py, which verifies the snapshot and pushes it to restic.
+#
+# Required repository configuration:
+#   secrets.CRON_SECRET                 same value as the service's CRON_SECRET
+#   vars.PRODUCTION_URL                 https://reachmarkdigital.xyz
+#   service env RESTIC_REPOSITORY + RESTIC_PASSWORD (and provider credentials)
+#
+# The job is skipped until PRODUCTION_URL and CRON_SECRET exist, so a fork does
+# not fail every night.
+
+on:
+  schedule:
+    - cron: '17 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    if: ${{ vars.PRODUCTION_URL != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ask the production app to take and ship a backup
+        env:
+          URL: ${{ vars.PRODUCTION_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          set -euo pipefail
+          if [ -z "$CRON_SECRET" ]; then echo 'CRON_SECRET not configured; skipping.'; exit 0; fi
+          code=$(curl --silent --show-error --output /tmp/backup.json --write-out '%{http_code}' \
+            --request POST \
+            --header "X-Cron-Secret: $CRON_SECRET" \
+            --max-time 30 \
+            "${URL%/}/api/cron/backup")
+          cat /tmp/backup.json
+          test "$code" = "202" || { echo "Backup trigger failed with HTTP $code"; exit 1; }
+      - name: Record the trigger
+        run: echo "Backup started. Verify restic snapshots and backup age in /admin/health." >> "$GITHUB_STEP_SUMMARY"

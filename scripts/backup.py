@@ -26,9 +26,16 @@ def snapshot(source,directory,retain=14):
         counts=verify(tmp);os.chmod(tmp,0o600);os.replace(tmp,target)
         manifest={'sha256':hashlib.sha256(target.read_bytes()).hexdigest(),'tables':counts,'created_unix':time.time()}
         target.with_suffix('.json').write_text(json.dumps(manifest,indent=2));os.chmod(target.with_suffix('.json'),0o600)
-        # Optional encrypted off-host copy. Failure is visible and does not claim offsite success.
-        if os.getenv('RESTIC_REPOSITORY'):
+        # Encrypted off-host copy. In production a local snapshot alone is not a
+        # backup (the volume and the snapshot die together), so refuse to write
+        # last-success without an off-host repository configured.
+        restic_repository = os.getenv('RESTIC_REPOSITORY', '').strip()
+        if restic_repository:
             subprocess.run(['restic','backup',str(target),str(target.with_suffix('.json')),'--tag','reachmark'],check=True,timeout=1800)
+        elif os.getenv('APP_ENV') == 'production':
+            raise RuntimeError('RESTIC_REPOSITORY is required in production: an on-volume snapshot is not an off-host backup.')
+        if os.getenv('APP_ENV') == 'production' and not os.getenv('BACKUP_HEALTHCHECK_URL', '').strip():
+            print('WARNING: BACKUP_HEALTHCHECK_URL is not set; missing backups will not alert anyone.', flush=True)
         for old in sorted(directory.glob('reachmark-*.sqlite3'),reverse=True)[retain:]:old.unlink();old.with_suffix('.json').unlink(missing_ok=True)
         (directory/'last-success').write_text(str(time.time()))
         heartbeat()

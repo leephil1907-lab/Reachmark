@@ -994,6 +994,9 @@ def register_platform(app, db, now, log):
         body = request.get_json(silent=True) or {}
         currency = str(body.get('currency') or '').strip().upper()[:8]
         packages = body.get('packages')
+        from web.operations import CURRENCIES, money as money_minor
+        if currency and currency not in CURRENCIES:
+            return jsonify(error='Currency must be one of: ' + ', '.join(sorted(CURRENCIES)) + '.'), 400
         if not isinstance(packages, list) or not packages:
             return jsonify(error='packages array required'), 400
         clean = []
@@ -1005,9 +1008,14 @@ def register_platform(app, db, now, log):
                 amount = None
             else:
                 try:
-                    amount = int(amount)
-                except (TypeError, ValueError):
-                    return jsonify(error='Amount must be a whole number in minor units, or empty.'), 400
+                    # Owners type whole units; the workspace stores and displays
+                    # whole units, and converts to minor units only at the money
+                    # boundary (contract/invoice creation).
+                    minor = money_minor(amount, currency or 'USD')
+                    amount = minor / (10 ** CURRENCIES[currency or 'USD'])
+                    amount = int(amount) if amount == int(amount) else round(amount, CURRENCIES[currency or 'USD'])
+                except (TypeError, ValueError, KeyError):
+                    return jsonify(error='Amount must be a number in whole units (for example 2500.00), or empty.'), 400
             includes = p.get('includes') if isinstance(p.get('includes'), list) else []
             clean.append({
                 'id': str(p.get('id') or uuid.uuid4().hex)[:32],

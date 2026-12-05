@@ -6,7 +6,7 @@
 <title>Concept ad — {{ business }} · Reachmark</title>
 <meta name="robots" content="noindex,nofollow">
 <link rel="stylesheet" href="/static/fonts.css">
-<style>
+<style nonce="{{ csp_nonce }}">
 /* ---------------------------------------------------------------------------
    The ad stage. The window in the middle is the real concept page (/r/<token>),
    panned by this page's own timeline — no frames are faked and no mockups are
@@ -153,7 +153,7 @@ body.tall #case{top:30px}
   <div class="small">{{ t('ad_small') }}</div>
 </div></div>
 
-<script>
+<script nonce="{{ csp_nonce }}">
 (function () {
   var qs = new URLSearchParams(location.search);
   var seconds = Number(qs.get('seconds') || {{ seconds }});

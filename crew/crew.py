@@ -379,6 +379,10 @@ class Crew:
             return
         deadline = time.monotonic() + LIMITS['max_seconds']
         try:
+            # Every crew run gets a fresh language-model budget window; the
+            # public receptionist has a separate allowance (web.ai_provider).
+            from web.ai_provider import begin_run
+            begin_run('crew')
             for index in range(start_index, len(steps)):
                 run = self.get_run(run_id)
                 if run and run['status'] == 'cancelled':

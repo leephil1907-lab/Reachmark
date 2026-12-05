@@ -582,8 +582,9 @@ def draft_response(lead, intent, solution, book):
     currency = (book or {}).get('currency') or ''
     if intent == 'pricing':
         if growth and growth.get('amount') not in (None, ''):
+            from web.operations import display_money
             price_line = (
-                f"Our Growth implementation is listed at {growth['amount']} {currency} in this workspace price book. "
+                f"Our Growth implementation is listed at {display_money(growth['amount'], currency)} in this workspace price book. "
                 "That is the book, not a quote, until scope is confirmed."
             )
         else:
@@ -1336,6 +1337,11 @@ def accept_proposal(db, lead, now, package_id='growth', proposal_id=None, packag
     pack = package or next((p for p in packs if p.get('id') == package_id), None) or next(iter(packs), {})
     amount = pack.get('amount') if pack and pack.get('amount') not in (None, '') else None
     currency = (currency or book.get('currency') or 'USD')[:8]
+    from web.operations import money as money_minor
+    try:
+        amount_minor = money_minor(amount, currency) if amount is not None else None
+    except (TypeError, ValueError):
+        return {'error': 'The price book amount is not a valid whole-unit price for %s.' % currency}, 400
     with db() as c:
         if proposal_id:
             prop = c.execute('SELECT * FROM generated_proposals WHERE id=? AND lead_id=?',
@@ -1354,7 +1360,7 @@ def accept_proposal(db, lead, now, package_id='growth', proposal_id=None, packag
                VALUES(?,?,?,?,?,?,?,?,?,?,?,?)''',
             (cid, f"{pack.get('name') or 'Website'} — {lead.get('name')}",
              lead.get('name'), lead.get('email'), lead['id'], currency,
-             int(amount) if amount is not None else None, 0, 'Draft',
+             amount_minor, 0, 'Draft',
              'Opened from an accepted draft proposal. Not a legally signed instrument until recorded as Signed.',
              stamp, stamp),
         )
@@ -1364,7 +1370,7 @@ def accept_proposal(db, lead, now, package_id='growth', proposal_id=None, packag
             (pid, f"{lead.get('name')} — {pack.get('name') or 'implementation'}",
              lead['id'], cid, 'Agreement', 'Confirm scope with the client',
              (pack.get('name') or 'Implementation') + ': ' + ', '.join(pack.get('includes') or [])[:500],
-             currency, int(amount) if amount is not None else None, stamp, stamp),
+             currency, amount_minor, stamp, stamp),
         )
         c.execute("UPDATE generated_proposals SET status='accepted', updated=? WHERE id=?", (stamp, prop['id']))
         if amount is not None:
@@ -1378,13 +1384,13 @@ def accept_proposal(db, lead, now, package_id='growth', proposal_id=None, packag
                 (iid, number, lead.get('name'), lead.get('email'), lead['id'], pid, currency, 'Draft',
                  stamp[:10], 'Opened from accepted proposal. Draft until sent.',
                  'Due on receipt unless agreed otherwise.', 0, 'none', 0,
-                 int(amount), 0, 0, int(amount), stamp, stamp),
+                 amount_minor, 0, 0, amount_minor, stamp, stamp),
             )
             if _table(c, 'invoice_items'):
                 c.execute(
                     'INSERT INTO invoice_items VALUES(?,?,?,?,?,?,?)',
                     (uuid.uuid4().hex, iid, pack.get('name') or 'Implementation', 1,
-                     int(amount), int(amount), stamp),
+                     amount_minor, amount_minor, stamp),
                 )
         c.execute("UPDATE revenue_opportunities SET state='proposed', proposed_at=COALESCE(proposed_at,?), updated=? WHERE lead_id=?",
                   (stamp, stamp, lead['id']))
@@ -1462,6 +1468,13 @@ def command_center(db):
             "SELECT g.lead_id, g.offer, g.amount, l.name AS lead_name FROM revenue_growth g "
             "LEFT JOIN leads l ON l.id=g.lead_id WHERE g.state='open' ORDER BY g.updated DESC LIMIT 8"
         )] if _table(c, 'revenue_growth') else []
+        try:
+            from web.platform import price_book
+            growth_currency = price_book(db).get('currency') or ''
+        except Exception:
+            growth_currency = ''
+        for row in growth:
+            row['currency'] = growth_currency
         paid_sum = c.execute("SELECT ifnull(sum(total_minor),0) FROM invoices WHERE status='Paid'").fetchone()[0] \
             if _table(c, 'invoices') else 0
         unpaid = c.execute("SELECT count(*) FROM invoices WHERE status IN ('Draft','Sent','Overdue')").fetchone()[0] \

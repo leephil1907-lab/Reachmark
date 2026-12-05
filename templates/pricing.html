@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="/static/header.css">
 <link rel="stylesheet" href="/static/motion.css">
 <link rel="stylesheet" href="/static/xdesign.css">
-<style>
+<style nonce="{{ csp_nonce }}">
 *{box-sizing:border-box}body{margin:0;font-family:'Manrope',Arial,sans-serif;background:#fbfbfb;color:#111314}
 .wrap{max-width:1060px;margin:0 auto;padding:56px 24px 70px}
 .eyebrow{font-size:12px;letter-spacing:2px;font-weight:800;color:#7a8a5f}
@@ -85,7 +85,7 @@ html[data-theme="dark"] .pop-tag{background:#d5f268;color:#141a10}
 <p class="sub">{{ t('pay.sub') }}</p>
 <div class="how" role="note" aria-label="Billing terms" style="margin:0 0 24px;padding:18px 22px">
   <strong>Clear billing terms</strong>
-  <p>Paid plans are a one-time purchase for the access period you select: 30 days for monthly or 365 days for annual. They do not automatically renew. To keep paid access after expiry, make another purchase. Cancelling an account does not create a prorated refund; fees are non-refundable except where the law requires otherwise. Check the selected currency, tier and period at checkout before paying.</p>
+  <p>Reachmark plans are one-time access passes, not subscriptions. You pay once for the access period you select: 30 days for monthly or 365 days for annual. They do not automatically renew. To keep paid access after expiry, make another purchase. Cancelling an account does not create a prorated refund; fees are non-refundable except where the law requires otherwise. Check the selected currency, tier and period at checkout before paying.</p>
   <p>Plan features and available limits are shown on this page and in your workspace. If a numeric usage limit is not displayed, do not assume an unpublished allowance.</p>
 </div>
 {% include 'adsense-footer.html' %}
@@ -136,7 +136,7 @@ html[data-theme="dark"] .pop-tag{background:#d5f268;color:#141a10}
 </main>
 {% include 'footer-public.html' %}
 
-<script>
+<script nonce="{{ csp_nonce }}">
 (function(){
   var T_=window.T||function(k,f){return f;};
   var cur='USD', per='monthly', note=document.getElementById('plan-note');

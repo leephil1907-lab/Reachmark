@@ -37,7 +37,38 @@ DEFAULT_OLLAMA = 'http://127.0.0.1:11434'
 DEFAULT_OLLAMA_MODEL = 'llama3.1'
 EMAIL_RE = re.compile(r'[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+')
 PHONE_RE = re.compile(r'(?<!\d)(?:\+?\d[\d\s().-]{7,}\d)(?!\d)')
+# Process lifetime totals (kept for the crew console) plus per-scope counters.
+# ``crew`` is reset at the start of every crew run, so CREW_LLM_BUDGET really is a
+# per-run limit. ``receptionist`` keeps its own process-wide allowance so public
+# chat can never starve internal crew work.
 USAGE = {'calls': 0, 'prompt_tokens': 0, 'completion_tokens': 0, 'failures': 0}
+_SCOPES = {
+    'crew': {'calls': 0, 'prompt_tokens': 0, 'completion_tokens': 0, 'failures': 0},
+    'receptionist': {'calls': 0, 'prompt_tokens': 0, 'completion_tokens': 0, 'failures': 0},
+}
+SCOPE_BUDGET_ENV = {'crew': 'CREW_LLM_BUDGET', 'receptionist': 'RECEPTIONIST_LLM_BUDGET'}
+SCOPE_BUDGET_DEFAULT = {'crew': 12, 'receptionist': 6}
+
+
+def begin_run(scope='crew'):
+    """Start a fresh budget window for ``scope`` (a crew run or a request)."""
+    if scope not in _SCOPES:
+        scope = 'crew'
+    _SCOPES[scope] = {'calls': 0, 'prompt_tokens': 0, 'completion_tokens': 0, 'failures': 0}
+    return _SCOPES[scope]
+
+
+def scope_usage(scope='crew'):
+    return dict(_SCOPES.get(scope) or {})
+
+
+def _budget_limit(scope):
+    env = SCOPE_BUDGET_ENV.get(scope, 'CREW_LLM_BUDGET')
+    default = SCOPE_BUDGET_DEFAULT.get(scope, 12)
+    try:
+        return max(0, int(os.getenv(env, str(default)) or default))
+    except (TypeError, ValueError):
+        return default
 
 
 def _load_env_file():
@@ -93,7 +124,7 @@ def resolve_provider():
         raise ProviderUnavailable('Provider disabled with CREW_LLM_PROVIDER=none.')
     if choice == 'ollama' or (choice == 'auto' and ollama_host and not (openai_key or anthropic_key)):
         return ('ollama', '', _env('CREW_LLM_MODEL', default=DEFAULT_OLLAMA_MODEL), ollama_base())
-    if choice in ('openai', 'anthropic') or True:
+    if choice in ('openai', 'anthropic', 'auto'):
         if choice == 'anthropic':
             key = _env('CREW_LLM_API_KEY', 'ANTHROPIC_API_KEY') or anthropic_key
             if not key:
@@ -105,7 +136,7 @@ def resolve_provider():
         if not openai_key and anthropic_key:
             return 'anthropic', anthropic_key, _env('CREW_LLM_MODEL', default='claude-3-5-sonnet-latest'), _env('CREW_LLM_BASE_URL', default=DEFAULT_ANTHROPIC).rstrip('/')
         return 'openai', key, _env('CREW_LLM_MODEL', default='gpt-4o-mini'), _env('CREW_LLM_BASE_URL', default=DEFAULT_OPENAI).rstrip('/')
-    raise ProviderUnavailable('Unknown CREW_LLM_PROVIDER value.')
+    raise ProviderUnavailable('Unknown CREW_LLM_PROVIDER value: %s.' % choice)
 
 
 def provider_status():
@@ -116,11 +147,11 @@ def provider_status():
         return {'configured': True, 'provider': provider, 'model': model, 'host': host,
                 'contacts_masked': not contacts_allowed(),
                 'mode': 'Assisted phrasing — deterministic engine stays the fallback.',
-                'usage': dict(USAGE)}
+                'usage': dict(**_with_scopes())}
     except ProviderUnavailable as exc:
         return {'configured': False, 'provider': 'none', 'model': '', 'host': '',
                 'contacts_masked': True, 'mode': 'Deterministic engine (no key configured).',
-                'detail': str(exc), 'usage': dict(USAGE)}
+                'detail': str(exc), 'usage': dict(**_with_scopes())}
 
 
 def contacts_allowed():
@@ -136,17 +167,26 @@ def mask_contacts(text):
     return PHONE_RE.sub('[phone hidden]', text)
 
 
-def budget_remaining(budget_calls=None):
-    limit = int(budget_calls or int(os.getenv('CREW_LLM_BUDGET', '12') or 12))
-    return max(0, limit - USAGE['calls'])
+def _with_scopes():
+    out = dict(USAGE)
+    out['scopes'] = {name: dict(counts) for name, counts in _SCOPES.items()}
+    return out
 
 
-def complete(system, user, max_tokens=700, temperature=0.4, budget_calls=None):
+def budget_remaining(budget_calls=None, scope='crew'):
+    limit = int(budget_calls if budget_calls is not None else _budget_limit(scope))
+    used = (_SCOPES.get(scope) or {}).get('calls', 0)
+    return max(0, limit - used)
+
+
+def complete(system, user, max_tokens=700, temperature=0.4, budget_calls=None, scope='crew'):
     """Return (text, meta). Raises ProviderUnavailable on any problem."""
     if requests is None:
         raise ProviderUnavailable('requests is not installed.')
-    if budget_remaining(budget_calls) <= 0:
-        raise ProviderUnavailable('Per-run language-model budget reached.')
+    if scope not in _SCOPES:
+        scope = 'crew'
+    if budget_remaining(budget_calls, scope) <= 0:
+        raise ProviderUnavailable('Per-run language-model budget reached for %s.' % scope)
     provider, key, model, base = resolve_provider()
     system = mask_contacts(system or '')[:6000]
     user = mask_contacts(user or '')[:12000]
@@ -186,14 +226,19 @@ def complete(system, user, max_tokens=700, temperature=0.4, budget_calls=None):
         else:
             text = (payload.get('choices') or [{}])[0].get('message', {}).get('content', '')
             usage = payload.get('usage', {})
-        USAGE['calls'] += 1
-        USAGE['prompt_tokens'] += int(usage.get('prompt_tokens') or usage.get('input_tokens') or 0)
-        USAGE['completion_tokens'] += int(usage.get('completion_tokens') or usage.get('output_tokens') or 0)
+        prompt_tokens = int(usage.get('prompt_tokens') or usage.get('input_tokens') or 0)
+        completion_tokens = int(usage.get('completion_tokens') or usage.get('output_tokens') or 0)
+        for counts in (USAGE, _SCOPES[scope]):
+            counts['calls'] += 1
+            counts['prompt_tokens'] += prompt_tokens
+            counts['completion_tokens'] += completion_tokens
         meta = {'provider': provider, 'model': model, 'ms': int((time.monotonic() - started) * 1000),
-                'tokens': USAGE['prompt_tokens'] + USAGE['completion_tokens'], 'contacts_masked': not contacts_allowed()}
+                'tokens': prompt_tokens + completion_tokens, 'scope': scope,
+                'contacts_masked': not contacts_allowed()}
         return (text or '').strip(), meta
     except Exception as exc:  # network, HTTP status, malformed body — all non-fatal
         USAGE['failures'] += 1
+        _SCOPES[scope]['failures'] += 1
         raise ProviderUnavailable(f'{type(exc).__name__} from {provider} provider.') from exc
 
 

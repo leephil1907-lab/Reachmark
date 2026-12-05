@@ -54,7 +54,12 @@
       return;
     }
     el.innerHTML = items.map(function (it) {
-      const amt = it.amount == null ? 'amount not set' : String(it.amount);
+      const amt = it.amount == null ? 'amount not set' : (function (v, cur) {
+        const n = Number(v);
+        if (!isFinite(n)) return String(v);
+        try { return new Intl.NumberFormat(undefined, {style: 'currency', currency: cur || 'USD', maximumFractionDigits: 2}).format(n); }
+        catch (e) { return n.toLocaleString(undefined, {maximumFractionDigits: 2}) + (cur ? ' ' + cur : ''); }
+      })(it.amount, it.currency);
       return '<div class="pf-row"><div><strong>' + esc(it.lead_name || it.lead_id || 'Client') + '</strong><span>' +
         esc(it.offer || '') + ' · ' + esc(amt) + '</span></div></div>';
     }).join('');

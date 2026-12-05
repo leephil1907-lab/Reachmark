@@ -204,7 +204,7 @@ Use a directory/files readable by container UID 10001; never make private backup
 
 The backup service takes a snapshot immediately and then every 24 hours, retaining 14 successful local snapshots. SQLite's online backup API captures a consistent snapshot while the app runs. Every snapshot gets an integrity check, SHA-256 manifest and table counts. Files have mode 0600. Failed jobs retry after five minutes, log a clear failure and do not update successful-backup time. Docker health becomes unhealthy after 26 hours without success; Settings shows the observed backup age.
 
-**A local volume is not disaster recovery.** Configure encrypted offsite storage before relying on production data:
+**A local volume is not disaster recovery.** Configure encrypted offsite storage before relying on production data. In production `scripts/backup.py` now refuses to record a successful backup unless `RESTIC_REPOSITORY` is set, so the backup badge cannot go green on a same-volume snapshot:
 
 ```dotenv
 # .env.backup — example names only; use your actual private credentials
@@ -217,7 +217,7 @@ BACKUP_HEALTHCHECK_URL=https://hc-ping.com/your-private-check-id
 
 Initialize the repository once using the backup container (`docker compose run --rm --no-deps backup restic init`). When RESTIC_REPOSITORY is set, success is recorded only after the encrypted offsite copy succeeds. Schedule and test a sensible remote `restic forget --keep-daily 14 --keep-weekly 8 --keep-monthly 12 --prune` policy separately; local retention does not prune remote snapshots. Preserve the encryption password outside the host.
 
-The optional Healthchecks-compatible heartbeat reports success and failures. Configure its schedule as daily, with a two-hour grace period and email alerts. Test both a missed heartbeat and an explicit failure. Docker health status alone does **not** email anyone or restart unhealthy containers.
+On Railway, `.github/workflows/backup.yml` calls `POST /api/cron/backup` daily at 02:17 UTC with `CRON_SECRET`; the route runs `scripts/backup.py backup` and records the outcome in the activity log. Set repository variable `PRODUCTION_URL` and secret `CRON_SECRET`, and the same value in the service environment. The optional Healthchecks-compatible heartbeat reports success and failures. Configure its schedule as daily, with a two-hour grace period and email alerts. Test both a missed heartbeat and an explicit failure. Docker health status alone does **not** email anyone or restart unhealthy containers.
 
 Restore only with the app and backup writer stopped. The restore command validates the manifest and database, snapshots the current destination for safety, removes obsolete WAL/SHM files and atomically replaces it. It requires `--confirm-app-stopped`; that is an operator assertion, not process detection. Never restore over a live writer. After restoring, restart, sign in, compare record counts, inspect a real lead/project and download a PDF. Test a complete offsite restore on a separate host at least monthly. Automated regression tests cover snapshot → delete → restore and reject a corrupted snapshot.
 

@@ -1,12 +1,17 @@
-import os, csv, io, json, sqlite3, uuid, re, ssl, smtplib, time, threading
+import os, csv, io, json, sqlite3, uuid, re, ssl, smtplib, subprocess, sys, time, threading, hmac
 from web.i18n import t as _t, locale_now
 from datetime import datetime, timezone
 from urllib.parse import urlparse
 from email.message import EmailMessage
 import requests
+from web import analytics
 from flask import Flask, g, request, jsonify, render_template, Response, abort, redirect, send_from_directory
 
 app = Flask(__name__, template_folder='../templates', static_folder='../static')
+def _money_filter(value, currency='USD'):
+    from web.operations import display_money
+    return display_money(value, currency)
+app.jinja_env.filters['money'] = _money_filter
 app.config['MAX_CONTENT_LENGTH'] = 3 * 1024 * 1024
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -255,9 +260,7 @@ def home():
     gsv = os.getenv('GOOGLE_SITE_VERIFICATION','ClnMo7q76egyEoNRIagLZrMmf8G18w1zYFjTxS3QzQg').strip() or 'ClnMo7q76egyEoNRIagLZrMmf8G18w1zYFjTxS3QzQg'
     origin = base or request.url_root.rstrip('/')
     structured=[organization_schema(origin, seo['description']), website_schema(origin, seo['description']), faq_schema()]
-    ga_id = os.getenv('GOOGLE_ANALYTICS_ID','').strip() or 'G-3T3SXLG2XT'  # GA4 ID provided by user
-    gt_id = os.getenv('GOOGLE_TAG_ID','').strip() or 'GT-KVHJTVJ2'  # second Google tag alongside GA4
-    gtm_id = os.getenv('GOOGLE_TAG_MANAGER_ID', '').strip()  # Only load GTM when a real container ID is configured.
+    ga_id, gt_id, gtm_id = analytics.ga_id(), analytics.gt_id(), analytics.gtm_id()
     try:
         from web.funnel import record as funnel_record
         funnel_record(db, now, 'visit', {'path': '/'})
@@ -289,16 +292,40 @@ def client_dashboard():
     if session.get('client_id') and session.get('role')=='client':
         return render_template('index.html',samples=SAMPLES,client_view=True)
     return redirect('/signin')
+_backup_lock = threading.Lock()
+
+@app.post('/api/cron/backup')
+def cron_backup():
+    """Scheduled by .github/workflows/backup.yml. Requires CRON_SECRET."""
+    secret = os.getenv('CRON_SECRET', '').strip()
+    supplied = request.headers.get('X-Cron-Secret', '')
+    if not secret or not hmac.compare_digest(supplied, secret):
+        return jsonify(error='Not found.'), 404
+    if not _backup_lock.acquire(blocking=False):
+        return jsonify(ok=False, state='running'), 409
+    def work():
+        try:
+            proc = subprocess.run(
+                [sys.executable, os.path.join(ROOT, 'scripts', 'backup.py'), 'backup'],
+                capture_output=True, text=True, timeout=1800,
+                env={**os.environ, 'DATABASE_PATH': DB})
+            if proc.returncode == 0:
+                log('backup', 'Scheduled off-host backup completed: ' + (proc.stdout or '').strip()[-400:])
+            else:
+                log('error', 'Scheduled backup failed: ' + (proc.stderr or proc.stdout or '').strip()[-400:])
+        except Exception as exc:
+            log('error', f'Scheduled backup could not start ({type(exc).__name__}).')
+        finally:
+            _backup_lock.release()
+    threading.Thread(target=work, daemon=True, name='offhost-backup').start()
+    return jsonify(ok=True, state='started'), 202
+
 @app.route('/healthz')
 def healthz():
+    # Liveness only. The absolute database path and filesystem layout are
+    # operational details, so they live behind owner auth at /admin/health.
     with db() as c: c.execute('SELECT id FROM leads LIMIT 1').fetchone()
-    parent = os.path.dirname(os.path.abspath(DB))
-    return jsonify(
-        status='ok',
-        release=os.getenv('RELEASE_SHA','local'),
-        persist_path=parent,
-        persist_writable=os.access(parent, os.W_OK),
-    )
+    return jsonify(status='ok', release=os.getenv('RELEASE_SHA','local'))
 
 @app.route('/ads.txt')
 def ads_txt():
@@ -320,9 +347,7 @@ def about():
     from web.public_url import organization_schema, website_schema
     origin = base or request.url_root.rstrip('/')
     structured=[organization_schema(origin, seo['description']), website_schema(origin, seo['description'])]
-    ga_id = os.getenv('GOOGLE_ANALYTICS_ID','').strip() or 'G-3T3SXLG2XT'  # GA4 ID provided by user
-    gt_id = os.getenv('GOOGLE_TAG_ID','').strip() or 'GT-KVHJTVJ2'  # second Google tag alongside GA4
-    gtm_id = os.getenv('GOOGLE_TAG_MANAGER_ID', '').strip()  # Only load GTM when a real container ID is configured.
+    ga_id, gt_id, gtm_id = analytics.ga_id(), analytics.gt_id(), analytics.gtm_id()
     return render_template('about.html',base=base,structured=structured,samples=SAMPLES,seo=seo,google_verification=gsv,ga_id=ga_id,gt_id=gt_id,gtm_id=gtm_id)
 
 # Legal pages — English-authoritative like /about (standard for legal documents).
@@ -579,7 +604,7 @@ def run_job(jid,locations,category,check):
                             if c.execute('SELECT state FROM jobs WHERE id=?',(jid,)).fetchone()[0]=='cancelled': return
                             l=(c.execute('SELECT id FROM leads WHERE source_key=? AND owner_user_id=?',(row['source_key'],owner)).fetchone() if owner else c.execute('SELECT id FROM leads WHERE source_key=?',(row['source_key'],)).fetchone())
                         if l:
-                            save_audit(l['id']);checked+=1
+                            save_audit(l['id'], owner);checked+=1
                             with db() as c: c.execute('UPDATE jobs SET added=?,checked=?,message=?,updated=? WHERE id=?',(added,checked,'Checking websites in '+location,now(),jid))
                 message=f"{location}: {result['scanned']} listings checked, {result['added']} added"
                 log('discovery',message)
@@ -614,8 +639,17 @@ def cancel_job(jid):
         else: c.execute("UPDATE jobs SET state='cancelled',message='Cancelled. An in-flight source request may finish saving results.',updated=? WHERE id=? AND state IN ('queued','running')",(now(),jid))
     return jsonify(ok=True)
 
-def save_audit(lid):
-    l=lead(lid);result=audit_website(l['website'])
+def _lead_for_background(lid, owner):
+    # Background jobs run outside a Flask request, so session-based lead() would
+    # raise "Working outside of request context". Resolve the owner explicitly.
+    with db() as c:
+        r=c.execute('SELECT * FROM leads WHERE id=? AND owner_user_id=?',(lid,owner)).fetchone()
+    if not r: abort(404)
+    return dict(r)
+
+def save_audit(lid, owner=None):
+    l=_lead_for_background(lid, owner) if owner else lead(lid)
+    result=audit_website(l['website'])
     with db() as c: c.execute('UPDATE leads SET audit_status=?,audit_reason=?,http_code=?,checked_at=? WHERE id=?',(result['status'],result['reason'],result.get('http_code'),now(),lid))
     return result
 

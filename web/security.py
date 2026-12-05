@@ -1,12 +1,13 @@
 """Single-owner login; production refuses to boot without explicit secure configuration."""
 import os, re, secrets, time, hmac, hashlib
 from datetime import timedelta
-from flask import request, session, jsonify, redirect, render_template, url_for
+from flask import g, request, session, jsonify, redirect, render_template, url_for
 from werkzeug.security import check_password_hash
 from web.i18n import t as _t, locale_now
 from web.billing import check_client_path, tier_status
 from werkzeug.middleware.proxy_fix import ProxyFix
 from web.public_url import support_email as brand_support_email
+from web import analytics
 
 def _clean_secret(value):
     value=(value or '').strip()
@@ -43,11 +44,24 @@ _CSP_SOURCES = {
     'base-uri': ["'self'"],
     'form-action': ["'self'"],
 }
-def _csp(extra=None):
-    parts = dict(_CSP_SOURCES, **(extra or {}))
+def _csp(extra=None, nonce=''):
+    parts = {k: list(v) for k, v in _CSP_SOURCES.items()}
+    # Inline <script> blocks carry a per-response nonce. Presence of a nonce
+    # makes browsers ignore 'unsafe-inline', so it is removed explicitly.
+    parts['script-src'] = [x for x in parts['script-src'] if x != "'unsafe-inline'"]
+    parts['style-src'] = [x for x in parts['style-src'] if x != "'unsafe-inline'"]
+    if nonce:
+        parts['script-src'].append("'nonce-%s'" % nonce)
+        parts['style-src'].append("'nonce-%s'" % nonce)
+    # Inline event attributes (onclick=...) are still migrated template by
+    # template; script-src-attr keeps them working while blocking injected
+    # <script> elements. This is narrower than allowing unsafe-inline globally.
+    parts['script-src-attr'] = ["'unsafe-inline'"]
+    # Inline style="" attributes are still used by dynamic widgets; the CSP3
+    # attribute directive keeps them while <style> blocks require the nonce.
+    parts['style-src-attr'] = ["'unsafe-inline'"]
+    parts.update(extra or {})
     return '; '.join(k + ' ' + ' '.join(dict.fromkeys(v)) for k, v in parts.items())
-_CSP_DEV = _csp()
-_CSP_PROD = _csp({'frame-ancestors': ["'self'"]})
 
 
 def install_security(app, db):
@@ -75,7 +89,7 @@ def install_security(app, db):
     def public():
         p=request.path
         if p.startswith('/api/webhooks/'): return True  # Provider callbacks authenticate with their own webhook secret, not browser CSRF.
-        if p in ('/','/app','/sw.js','/login','/admin','/api/auth/csrf','/healthz','/about','/offline','/robots.txt','/sitemap.xml','/showcase','/enquire','/receptionist','/reviews','/ads.txt','/signup','/signin','/client-login','/forgot','/reset','/verify','/pricing','/billing/callback','/api/billing/status','/api/billing/webhook','/api/newsletter','/privacy','/terms','/disclosure','/api/cron/expiry-warnings'): return True
+        if p in ('/','/app','/sw.js','/login','/admin','/api/auth/csrf','/healthz','/about','/offline','/robots.txt','/sitemap.xml','/showcase','/enquire','/receptionist','/reviews','/ads.txt','/signup','/signin','/client-login','/forgot','/reset','/verify','/pricing','/billing/callback','/api/billing/status','/api/billing/webhook','/api/newsletter','/privacy','/terms','/disclosure','/api/cron/expiry-warnings','/api/cron/backup'): return True
         if p.startswith(('/static/','/preview/','/unsubscribe/','/showcase/','/verify/','/reset/','/forgot')): return True
         # Quick review links a business is invited to answer, and the public AI receptionist.
         if p.startswith(('/r/','/api/r/')): return True
@@ -108,7 +122,10 @@ def install_security(app, db):
         if session.get('client_id') and session.get('role')=='client':
             return 'client'
         return 'none'
-    app.context_processor(lambda:dict(csrf_token=csrf,owner_logged_in=bool(session.get('owner')),client_logged_in=bool(session.get('client_id')),current_role=current_role(),account_home=('/admin' if session.get('owner') else '/dashboard'),production_mode=production,support_email=brand_support_email()))
+    @app.before_request
+    def _csp_nonce():
+        g.csp_nonce = secrets.token_urlsafe(18)
+    app.context_processor(lambda:dict(csrf_token=csrf,owner_logged_in=bool(session.get('owner')),client_logged_in=bool(session.get('client_id')),current_role=current_role(),account_home=('/admin' if session.get('owner') else '/dashboard'),production_mode=production,support_email=brand_support_email(),csp_nonce=getattr(g,'csp_nonce',''),**analytics.ids()))
     @app.before_request
     def owner_guard():
         if public():return
@@ -205,7 +222,8 @@ def install_security(app, db):
     @app.after_request
     def security_headers(response):
         if production:response.headers['X-Frame-Options']='SAMEORIGIN'
-        response.headers['Content-Security-Policy']=_CSP_PROD if production else _CSP_DEV
+        nonce=getattr(g,'csp_nonce','')
+        response.headers['Content-Security-Policy']=_csp({'frame-ancestors': ["'self'"]} if production else None,nonce)
         if production:response.headers['Strict-Transport-Security']='max-age=31536000'
         if request.path in ('/login','/logout','/admin'):response.headers['Cache-Control']='no-store';response.headers['X-Robots-Tag']='noindex, nofollow'
         return response
