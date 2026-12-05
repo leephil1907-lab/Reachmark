@@ -10,7 +10,7 @@ services only to avoid sending messages or hitting public endpoints.
 
 ## Run
 
-Python 3.10+ (3.13 in production):
+Python 3.11+ (3.13 in production). CI also runs the backend suite on 3.11:
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
@@ -21,7 +21,7 @@ python -m web.app
 Open http://localhost:8000 (the backend is required; never open templates directly).
 To rebuild the animated menu bundle, with Node 20+: `npm ci && npm run build`.
 
-## The AI crew — seven agents, one loop
+## The AI crew — eight agents in the loop, plus a video renderer
 
 Open **AI crew** in the workspace sidebar: find a business → prove the gap → build the
 concept → ask one question → follow up when they answer → never send anything unapproved.

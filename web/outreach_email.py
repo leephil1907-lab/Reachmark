@@ -156,6 +156,12 @@ def _html_body(lead, link, site, settings, audit, locale):
 
     answers = ''.join(_button(answer_url(base, token, choice), _t('rv.' + choice, locale),
                               primary=(choice == 'want')) for choice in CHOICES)
+    # Keep the unsubscribe fragment out of the f-string expression. A backslash
+    # inside an f-string expression is a SyntaxError before Python 3.12.
+    unsub_html = ''
+    if base and lead.get('token'):
+        unsub_html = ('<a href="' + html.escape(base + '/unsubscribe/' + (lead.get('token') or ''))
+                      + '" style="color:#6b7a5a">Unsubscribe</a><br>')
 
     return f"""<!doctype html><html><body style="margin:0;background:#eef6d1;font-family:Manrope,Arial,sans-serif;color:#1a2315">
 <div style="max-width:600px;margin:0 auto;padding:28px">
@@ -177,7 +183,7 @@ def _html_body(lead, link, site, settings, audit, locale):
 </div>
 <div style="margin-top:22px;padding-top:16px;border-top:1px solid #eef1e4;font-size:12px;color:#8a9976;line-height:1.6">
 {html.escape(_t('oe.optout', locale))}<br>
-{('<a href=\"' + html.escape(base + '/unsubscribe/' + (lead.get('token') or '')) + '\" style=\"color:#6b7a5a\">Unsubscribe</a><br>') if base and lead.get('token') else ''}
+{unsub_html}
 {html.escape(w['signature']).replace(chr(10), ' &middot; ')}{(' &middot; ' + html.escape(reply)) if reply else ''}
 </div>
 </div>

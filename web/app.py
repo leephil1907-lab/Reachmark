@@ -428,11 +428,15 @@ def state():
     from flask import session
     is_client = bool(session.get('client_id') and session.get('role')=='client')
     paid_tools = False
+    client_email, client_name = '', ''
     if is_client:
         from web.billing import tier_status
         with db() as c:
             urow = c.execute('SELECT * FROM users WHERE id=?', (session.get('client_id'),)).fetchone()
         paid_tools = tier_status(dict(urow) if urow else None)[0] in ('starter', 'pro')
+        if urow:
+            client_email = (urow['email'] or '').strip().lower()
+            client_name = urow['name'] or ''
     cid = client_owner() if is_client else None
     with db() as c:
         if is_client and cid:
@@ -441,7 +445,12 @@ def state():
             activity=[]
             sent=c.execute("SELECT count(*) FROM sends s JOIN leads l ON l.id=s.lead_id WHERE s.state='sent' AND l.owner_user_id=?",(cid,)).fetchone()[0]
             suppressed=[]
-            enquiry_count=c.execute("SELECT count(*) FROM enquiries WHERE status='New'").fetchone()[0]
+            # Enquiries are agency-wide inbound; a client may only count messages
+            # sent from their own verified address.
+            enquiry_count=c.execute(
+                "SELECT count(*) FROM enquiries WHERE status='New' AND lower(email)=lower(?)",
+                (client_email,),
+            ).fetchone()[0] if client_email else 0
             jobs=[dict(r) for r in c.execute('SELECT * FROM jobs WHERE owner_user_id=? ORDER BY created DESC LIMIT 15',(cid,))]
         else:
             leads=[dict(r) for r in c.execute("SELECT l.*,r.verification,r.reviewed_at FROM leads l LEFT JOIN lead_reviews r ON r.lead_id=l.id ORDER BY l.created DESC")]
@@ -456,7 +465,13 @@ def state():
         attach_latest(db, leads)
     except Exception:
         pass
-    return jsonify(leads=leads,enquiry_count=enquiry_count,jobs=jobs,activity=activity,sent=sent,settings=settings(),categories=list(CATEGORIES),smtp_ready=bool(os.getenv('SMTP_HOST') and os.getenv('SMTP_FROM')),suppressed=suppressed,role=role)
+    if is_client:
+        # Do not hand the agency's sender profile, offer copy or suppression list
+        # to a client workspace. Return only what the client UI renders.
+        public_settings = {'client_name': client_name, 'public_base_url': settings().get('public_base_url', '')}
+    else:
+        public_settings = settings()
+    return jsonify(leads=leads,enquiry_count=enquiry_count,jobs=jobs,activity=activity,sent=sent,settings=public_settings,categories=list(CATEGORIES),smtp_ready=bool(os.getenv('SMTP_HOST') and os.getenv('SMTP_FROM')),suppressed=suppressed,role=role)
 @app.route('/api/settings',methods=['POST'])
 def save_settings():
     data=request.get_json() or {}; s={k:str(data.get(k,''))[:1500].strip() for k in DEFAULTS}

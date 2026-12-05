@@ -71,23 +71,17 @@ You noted no funds right now. Do **not** purchase anything yet. Two safe options
 
 All paid options still need a **domain (~$10–15/yr, e.g., Namecheap/Cloudflare Registrar)** for HTTPS. No purchase is made by this repo.
 
-## 0. Live support chat (Smartsupp) — ready for connection
+## 0. Live support chat — the public AI receptionist
 
-Reachmark ships with **Smartsupp Live Chat** (https://www.smartsupp.com). The widget is **disabled by default** and loaded only when you provide a key — no tracking scripts, no heavy bundle, no mock data.
+This build does **not** load a third-party chat widget. Smartsupp is not
+integrated, and the CSP/readiness reference to Tawk.to is a placeholder, not an
+embedded widget. The supported public chat path is the AI receptionist at
+`/receptionist`, backed by `knowledge/reachmark.md`, plus the enquiry form.
+It answers only from approved facts and captures a lead when it cannot answer.
 
-**Connect in 3 minutes:**
-
-1. Create account at https://www.smartsupp.com → **Settings → Chat widget → Chat code**. Copy the `key` value (e.g., `abcd1234...`).
-2. **Option A — inside the app (fastest):** Open **Workspace → Settings → Smartsupp Live Chat key**, paste the key, **Save sender profile**. The chat appears immediately on **/about, /showcase, /enquire, /preview/** and the workspace.
-3. **Option B — server env (for Docker/Oracle):** add to `.env.production` on the VPS:
-   ```dotenv
-   SMARTSUPP_KEY=your-key-here
-   ```
-   then `docker compose up -d`. Env takes precedence over the database value.
-
-Verify: open `/about` in a private window — you should see the Smartsupp bubble. If blank, check the key at https://dashboard.smartsupp.com. Leave blank or remove `SMARTSUPP_KEY` to disable. The integration uses the official loader (`https://www.smartsuppchat.com/loader.js`) with `async` — no CSP change needed with the default headers. For strict CSP, allow `script-src https://www.smartsuppchat.com https://*.smartsupp.com`.
-
-**Tip:** In Smartsupp Dashboard → Customize → Chat widget, set your studio name, logo (`static/logo-primary.svg`), and offline form. The widget appears on every public page once enabled — perfect for answering project enquiries live.
+If you add Smartsupp or Tawk later, add the loader to the public templates and
+update `web/security.py` CSP in the same change. Until then, do not expect a
+chat bubble on `/about`, `/showcase` or `/enquire`.
 
 ## 1. Accounts and network
 
@@ -136,7 +130,7 @@ cd /opt/reachmark
 1. Buy a domain (Namecheap / Cloudflare Registrar ~$10/yr) or use a free Cloudflare-proxied subdomain.
 2. In your registrar: add **A record** `yourstudio.com → <Oracle public IP>` (and `www` if desired). Wait 2–30 min.
 
-**D. First launch with owner password + Smartsupp**
+**D. First launch with owner password**
 
 ```bash
 cd /opt/reachmark
@@ -144,8 +138,6 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python scripts/configure_owner.py
 # prompts for: your FULL domain (e.g., reachmark.studio) + 16+ char owner password
 printf 'DOMAIN=yourstudio.com\n' > .env && chmod 600 .env
-# Optional live chat — paste your Smartsupp key or leave empty:
-# echo 'SMARTSUPP_KEY=your-key' >> .env.production
 # Optional SMTP + SENTRY add to .env.production as well (never .env)
 touch .env.backup && chmod 600 .env.backup
 docker compose build --build-arg RELEASE_SHA="$(git rev-parse HEAD)"
@@ -158,7 +150,7 @@ Visit **https://yourstudio.com/admin** → sign in with owner password. No usern
 **E. Verify + keep it alive**
 
 - `curl -i https://yourstudio.com/healthz` → `200` and `release` SHA
-- Settings → paste **Smartsupp key** → chat appears on `/about`
+- Open `/receptionist` and send a test question; check the enquiry appears in the workspace inbox.
 - Backups: `docker compose logs backup` should show `Snapshot OK`. Configure `.env.backup` later for offsite restic.
 - Keep Oracle VM Always Free: don't stop for too long, keep boot volume <200 GB, stay in `A1.Flex` shape. Set email alert in Oracle → Billing → Budgets.
 

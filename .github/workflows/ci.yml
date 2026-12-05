@@ -3,6 +3,18 @@ on: [push, pull_request]
 permissions:
   contents: read
 jobs:
+  backend-311:
+    # The app supports Python 3.11+ (the f-string syntax that required 3.12 was
+    # removed). Run the whole backend suite there so a contributor on 3.11 and
+    # the 3.13 production image are both covered.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -r requirements.txt pytest
+      - run: python -m pytest tests -q -p no:cacheprovider
+
   check:
     runs-on: ubuntu-latest
     steps:

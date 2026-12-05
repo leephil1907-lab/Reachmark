@@ -11,7 +11,7 @@ else: os.environ['DATABASE_PATH']=_original_path
 class ProspectTests(unittest.TestCase):
     def setUp(self):
         self.tmp=tempfile.TemporaryDirectory(); self.old=module.DB
-        with module.db() as c: schema=[r[0] for r in c.execute("SELECT sql FROM sqlite_master WHERE type='table'")]
+        with module.db() as c: schema=[r[0] for r in c.execute("SELECT sql FROM sqlite_master WHERE type='table' AND sql IS NOT NULL AND name NOT LIKE 'sqlite_%'")]
         module.DB=os.path.join(self.tmp.name,'test.sqlite3')
         with module.db() as c:
             for sql in schema: c.execute(sql)

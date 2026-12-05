@@ -223,16 +223,6 @@ def _owner_clause(alias=''):
     return '1=1', ()
 
 
-def _client_owns_lead(db, lead_id):
-    """Return True for owner sessions; client sessions must own the lead."""
-    cid = session.get('client_id') if session.get('role') == 'client' else None
-    if not cid:
-        return True
-    with db() as c:
-        row = c.execute('SELECT owner_user_id FROM leads WHERE id=?', (lead_id,)).fetchone()
-    return bool(row and row['owner_user_id'] == cid)
-
-
 def _json(value, fallback):
     if isinstance(value, (dict, list)):
         return value
@@ -913,11 +903,14 @@ def ingest_reply(db, lead, body, now, channel='email', source='manual'):
     }
 
 
-def on_outreach_reply(db, email, now, body=''):
+def on_outreach_reply(db, email, now, body='', lead_id=None):
     if not email:
         return None
     with db() as c:
-        row = c.execute('SELECT * FROM leads WHERE lower(email)=lower(?) LIMIT 1', (email,)).fetchone()
+        if lead_id:
+            row = c.execute('SELECT * FROM leads WHERE id=? AND lower(email)=lower(?)', (lead_id, email)).fetchone()
+        else:
+            row = c.execute('SELECT * FROM leads WHERE lower(email)=lower(?) LIMIT 1', (email,)).fetchone()
     if not row:
         return None
     lead = dict(row)
@@ -1405,6 +1398,7 @@ def accept_proposal(db, lead, now, package_id='growth'):
 
 def mark_invoice_paid(db, invoice_id, now):
     stamp = now()
+    event = None
     with db() as c:
         inv = c.execute('SELECT * FROM invoices WHERE id=?', (invoice_id,)).fetchone()
         if not inv:
@@ -1416,20 +1410,26 @@ def mark_invoice_paid(db, invoice_id, now):
                       (stamp, stamp, inv['lead_id']))
             if inv['project_id']:
                 c.execute("UPDATE projects SET stage='Build', updated=? WHERE id=?", (stamp, inv['project_id']))
-            log_event(db, inv['lead_id'], 'paid', 'invoice', invoice_id,
-                      f"Invoice marked Paid ({inv['total_minor']} {inv['currency']})", now)
+            event = (inv['lead_id'], f"Invoice marked Paid ({inv['total_minor']} {inv['currency']})")
+    # log_event opens its own write connection. Calling it inside the transaction
+    # above deadlocks SQLite ("database is locked") and rolls back the payment.
+    if event:
+        log_event(db, event[0], 'paid', 'invoice', invoice_id, event[1], now)
     return {'ok': True, 'invoice_id': invoice_id, 'status': 'Paid'}, 200
 
 
 def mark_delivered(db, project_id, now):
     stamp = now()
+    event = None
     with db() as c:
         proj = c.execute('SELECT * FROM projects WHERE id=?', (project_id,)).fetchone()
         if not proj:
             return {'error': 'Project not found.'}, 404
         c.execute("UPDATE projects SET stage='Delivered', updated=? WHERE id=?", (stamp, project_id))
         if proj['lead_id']:
-            log_event(db, proj['lead_id'], 'delivered', 'project', project_id, 'Project marked Delivered', now)
+            event = proj['lead_id']
+    if event:
+        log_event(db, event, 'delivered', 'project', project_id, 'Project marked Delivered', now)
     n = refresh_growth(db, now)
     return {'ok': True, 'project_id': project_id, 'growth_created': n}, 200
 
@@ -1525,17 +1525,25 @@ def outcome_metrics(db):
             " GROUP BY ifnull(stage,'New') ORDER BY n DESC",
             lead_args,
         )
+        # Breakdowns are tenant data too. Without this filter a client could infer
+        # other workspaces' source, city and industry volumes.
         by_source = rows(
             "SELECT ifnull(source,'unknown') k, count(*) n, "
-            "sum(CASE WHEN stage='Won' THEN 1 ELSE 0 END) won FROM leads GROUP BY ifnull(source,'unknown') ORDER BY n DESC LIMIT 12"
+            "sum(CASE WHEN stage='Won' THEN 1 ELSE 0 END) won FROM leads" + lead_where +
+            " GROUP BY ifnull(source,'unknown') ORDER BY n DESC LIMIT 12",
+            lead_args,
         )
         by_city = rows(
             "SELECT ifnull(city,'unknown') k, count(*) n, "
-            "sum(CASE WHEN stage='Won' THEN 1 ELSE 0 END) won FROM leads GROUP BY ifnull(city,'unknown') ORDER BY n DESC LIMIT 12"
+            "sum(CASE WHEN stage='Won' THEN 1 ELSE 0 END) won FROM leads" + lead_where +
+            " GROUP BY ifnull(city,'unknown') ORDER BY n DESC LIMIT 12",
+            lead_args,
         )
         by_industry = rows(
             "SELECT ifnull(category,'unknown') k, count(*) n, "
-            "sum(CASE WHEN stage='Won' THEN 1 ELSE 0 END) won FROM leads GROUP BY ifnull(category,'unknown') ORDER BY n DESC LIMIT 12"
+            "sum(CASE WHEN stage='Won' THEN 1 ELSE 0 END) won FROM leads" + lead_where +
+            " GROUP BY ifnull(category,'unknown') ORDER BY n DESC LIMIT 12",
+            lead_args,
         )
         paid = rows(
             "SELECT x.id, x.lead_id, x.total_minor, x.currency, x.updated, x.created "
@@ -1699,9 +1707,14 @@ def register_revenue_os(app, db, now, log):
 
     @app.post('/api/os/invoice/<iid>/paid')
     def os_paid(iid):
+        # Settling an invoice is a money action. Lead ownership is not authority:
+        # a client may view their invoices but only the agency owner (or a future
+        # verified provider webhook) may mark one Paid.
+        if not session.get('owner'):
+            return jsonify(error='Owner access required.'), 403
         with db() as c:
             inv = c.execute('SELECT lead_id FROM invoices WHERE id=?', (iid,)).fetchone()
-        if not inv or not _client_owns_lead(db, inv['lead_id']):
+        if not inv:
             return jsonify(error='Invoice not found.'), 404
         result, code = mark_invoice_paid(db, iid, now)
         if code != 200:
@@ -1711,9 +1724,12 @@ def register_revenue_os(app, db, now, log):
 
     @app.post('/api/os/project/<pid>/delivered')
     def os_delivered(pid):
+        # Delivery certification is an agency record, not a client self-service action.
+        if not session.get('owner'):
+            return jsonify(error='Owner access required.'), 403
         with db() as c:
             proj = c.execute('SELECT lead_id FROM projects WHERE id=?', (pid,)).fetchone()
-        if not proj or not _client_owns_lead(db, proj['lead_id']):
+        if not proj:
             return jsonify(error='Project not found.'), 404
         result, code = mark_delivered(db, pid, now)
         if code != 200:

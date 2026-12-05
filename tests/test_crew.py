@@ -35,7 +35,7 @@ class CrewBase(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.old = module.DB
         with module.db() as c:
-            schema = [row[0] for row in c.execute("SELECT sql FROM sqlite_master WHERE type='table'")]
+            schema = [row[0] for row in c.execute("SELECT sql FROM sqlite_master WHERE type='table' AND sql IS NOT NULL AND name NOT LIKE 'sqlite_%'")]
         module.DB = os.path.join(self.tmp.name, 'crew-test.sqlite3')
         with module.db() as c:
             for sql in schema:

@@ -14,7 +14,7 @@
 
 ## Technology
 
-Python · Flask · React · SQLite · Leaflet · Playwright · Docker
+Python · Flask · SQLite · vanilla JS with small React bundles · Leaflet · Playwright · Docker
 
 ## Browser and app
 
@@ -38,12 +38,19 @@ That instance is development-only (no production secrets). Railway remains produ
 
 ## Development
 
-Install dependencies, build the frontend, and run the test suite before making production changes.
+Requires Python 3.11+ (3.13 is used in production) and Node 20+ for the JS bundles.
 
 ```bash
-pip install -r requirements.txt
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt pytest
 npm ci && npm run build
 python -m flask --app web.app run --host 0.0.0.0 --port 8000
+```
+
+Run the backend suite before changing production code:
+
+```bash
+python -m pytest tests -q -p no:cacheprovider
 ```
 
 ## Production
