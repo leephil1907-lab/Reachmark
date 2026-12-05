@@ -88,6 +88,9 @@ def _limited(db, kind, per_hour):
             'INSERT INTO review_request_log(id,ip_hash,kind,created) VALUES(?,?,?,?)',
             (uuid.uuid4().hex, iph, kind, stamp),
         )
+        # The log exists only to enforce the hourly limits; keep a week, not a history.
+        c.execute('DELETE FROM review_request_log WHERE created<?',
+                  ((datetime.now(timezone.utc) - timedelta(days=7)).isoformat(),))
     return False
 
 
@@ -337,8 +340,9 @@ def register_review_offer(app, db, now, log):
             'Open the review',
             db,
         )
+        from web.accounts import support_email
         owner_delivery = _send(
-            'support@reachmarkdigital.xyz',
+            support_email(),
             f'Website review lead — {scan.get("host") or scan.get("url")} ({email})',
             owner_text(scan, payload),
             'New website review request',
