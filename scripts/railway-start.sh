@@ -43,6 +43,6 @@ PY
 # Two workers by default: one worker serialised every request, so a slow outbound
 # audit blocked the whole site. Threads keep SQLite reads concurrent; writes are
 # short and guarded by WAL + busy_timeout. Override with WEB_CONCURRENCY.
-exec gunicorn --bind "0.0.0.0:${PORT:-8000}" \
+exec gunicorn --bind "0.0.0.0:${PORT:-8000}" --preload \
   --workers "${WEB_CONCURRENCY:-2}" --threads "${GUNICORN_THREADS:-4}" \
   --timeout 120 --access-logfile - --error-logfile - web.app:app
