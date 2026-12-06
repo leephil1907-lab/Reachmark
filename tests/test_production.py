@@ -246,9 +246,9 @@ class HomepageAndAuthBrandTests(unittest.TestCase):
     def test_header_nav_stays_slim(self):
         home=self.client.get('/').get_data(as_text=True)
         nav=home.split('<nav class="main"')[1].split('</nav>')[0]
-        for label in ('About','Enquire'):
+        for label in ('Free review','Platform','Services','Work','Plans'):
             self.assertIn(label,nav)
-        for label in ('Reviews','Samples','Receptionist'):
+        for label in ('Reviews','Samples','Receptionist','About'):
             self.assertNotIn(label,nav)
     def test_public_pages_show_exactly_one_front_desk(self):
         for path in ('/','/showcase','/enquire','/about','/receptionist','/privacy'):

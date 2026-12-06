@@ -46,15 +46,16 @@
     .app-browser-only{display:none}
   }
 </style>
-{% include '_theme_head.html' %}</head>
-<body class="x-site">
+{% include '_theme_head.html' %}<link rel="stylesheet" href="/static/atelier.css?v=1"></head>
+<body class="x-site rm-atelier">
 {% include 'header-public.html' %}
 <main class="x-wrap">
   <section class="app-hero">
-    <p class="oe-kicker" style="font:650 12px/1.4 Manrope,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#3a7a0a">{{ t('app.kicker') }}</p>
+    <canvas class="rm-moss" data-rm-moss aria-hidden="true"></canvas>
+    <p class="oe-kicker">{{ t('app.kicker') }}</p>
     <h1>{{ t('app.h1') }}</h1>
     <p>{{ t('app.lede') }}</p>
-    <p class="app-note" style="padding:0;margin:0 0 8px;color:#3a7a0a;font-weight:650">{{ t('app.no_store') }}</p>
+    <p class="app-note">{{ t('app.no_store') }}</p>
     <div class="app-actions">
       {% if client_logged_in %}
       <a class="x-btn dark" href="/dashboard">{{ t('home.open_dashboard') }}</a>
@@ -127,5 +128,6 @@
 <script src="/static/theme.js"></script>
 <script src="/static/dropdown.js"></script>
 <script src="/static/pwa.js"></script>
+<script src="/static/atelier.js?v=1" defer></script>
 </body>
 </html>

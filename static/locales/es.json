@@ -3073,5 +3073,6 @@
   "home.plan_scope_l": "Alcance escrito",
   "home.plan_scope_v": "Definido",
   "home.plan_build_l": "Reconstrucción",
-  "home.plan_build_v": "Precio fijo"
+  "home.plan_build_v": "Precio fijo",
+  "nav.free_review": "Revisión gratis"
 }

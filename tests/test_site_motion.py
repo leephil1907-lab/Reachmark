@@ -32,10 +32,9 @@ class SharedHeaderTests(unittest.TestCase):
         for path in HEADER_PAGES:
             body = self.client.get(path).get_data(as_text=True)
             nav = body.split('<nav class="main"')[1].split('</nav>')[0]
-            for label in ('About', 'Enquire', 'Plans'):
+            for label in ('Free review', 'Platform', 'Services', 'Work', 'Plans'):
                 self.assertIn(label, nav, f'{label} on {path}')
-            self.assertNotIn('Reviews', nav, f'Reviews leaked into header on {path}')
-            for label in ('Samples', 'Receptionist'):
+            for label in ('Reviews', 'Samples', 'Receptionist', 'About'):
                 self.assertNotIn(label, nav, f'{label} leaked into header on {path}')
 
     def test_current_page_is_marked(self):
@@ -96,8 +95,9 @@ class ClickMeaningTests(unittest.TestCase):
     def test_resend_controls_are_real_buttons(self):
         for path in ('/signup', '/signin'):
             body = self.client.get(path).get_data(as_text=True)
-            self.assertIn('requestVerify(event)', body, path)
-            self.assertIn('<button type="button" onclick="requestVerify(event)"', body, path)
+            self.assertIn('data-action="verify-email"', body, path)
+            self.assertIn('<button type="button" data-action="verify-email"', body, path)
+            self.assertNotIn('onclick="requestVerify', body, path)
 
     def test_outreach_surface_lists_reviews(self):
         sitemap = self.client.get('/sitemap.xml').get_data(as_text=True)

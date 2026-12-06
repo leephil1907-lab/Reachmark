@@ -50,8 +50,13 @@ Environment at audit time: branch `arena/b23ca561-reachmark`, based on
 
 ## Residual risks / follow-ups
 
-- CSP still permits inline event attributes (`script-src-attr 'unsafe-inline'`)
-  because templates use `onclick=`. Removing that requires migrating handlers.
+- Public pages are nonce-only and send `script-src-attr 'none'`. The authenticated
+  console still needs inline event attributes (`script-src-attr 'unsafe-inline'`)
+  for its existing `onclick=` handlers; the relaxation is scoped to signed-in
+  `/admin`, `/dashboard`, `/portal` and `/workspace` responses.
+- `style-src-attr 'unsafe-inline'` remains for inline `style="…"` layout values.
+  Attribute-only styles cannot run script, but a future pass can move the
+  remaining public inline styles into classes.
 - Rate limits are database-backed and per client IP; a distributed botnet can
   still spread requests. Consider an edge/WAF limit for public POSTs.
 - No MFA for the owner account. A long random password and the 30-day session

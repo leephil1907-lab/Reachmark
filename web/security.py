@@ -44,7 +44,7 @@ _CSP_SOURCES = {
     'base-uri': ["'self'"],
     'form-action': ["'self'"],
 }
-def _csp(extra=None, nonce=''):
+def _csp(extra=None, nonce='', inline_attr=False):
     parts = {k: list(v) for k, v in _CSP_SOURCES.items()}
     # Inline <script> blocks carry a per-response nonce. Presence of a nonce
     # makes browsers ignore 'unsafe-inline', so it is removed explicitly.
@@ -53,10 +53,11 @@ def _csp(extra=None, nonce=''):
     if nonce:
         parts['script-src'].append("'nonce-%s'" % nonce)
         parts['style-src'].append("'nonce-%s'" % nonce)
-    # Inline event attributes (onclick=...) are still migrated template by
-    # template; script-src-attr keeps them working while blocking injected
-    # <script> elements. This is narrower than allowing unsafe-inline globally.
-    parts['script-src-attr'] = ["'unsafe-inline'"]
+    # Public pages are fully nonce-based: inline event attributes are blocked.
+    # The authenticated console still has legacy onclick= handlers, so inline
+    # attributes are allowed there only; an injected <script> stays blocked by
+    # the nonce in both cases.
+    parts['script-src-attr'] = ["'unsafe-inline'"] if inline_attr else ["'none'"]
     # Inline style="" attributes are still used by dynamic widgets; the CSP3
     # attribute directive keeps them while <style> blocks require the nonce.
     parts['style-src-attr'] = ["'unsafe-inline'"]
@@ -229,7 +230,11 @@ def install_security(app, db):
     def security_headers(response):
         if production:response.headers['X-Frame-Options']='SAMEORIGIN'
         nonce=getattr(g,'csp_nonce','')
-        response.headers['Content-Security-Policy']=_csp({'frame-ancestors': ["'self'"]} if production else None,nonce)
+        console_surface = bool(session.get('owner') or session.get('client_id')) and \
+            request.path.startswith(('/admin', '/dashboard', '/portal', '/workspace'))
+        response.headers['Content-Security-Policy']=_csp(
+            {'frame-ancestors': ["'self'"]} if production else None, nonce,
+            inline_attr=console_surface)
         response.headers.setdefault('X-Content-Type-Options','nosniff')
         response.headers.setdefault('Referrer-Policy','strict-origin-when-cross-origin')
         response.headers['Permissions-Policy']='camera=(), microphone=(), geolocation=(self), payment=(), usb=()'

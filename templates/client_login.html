@@ -45,9 +45,9 @@ button[type=submit]:disabled{opacity:.65;cursor:wait;transform:none}
     <div class="row"><span></span><a href="/forgot">{{ t('au.c_forgot') }}</a></div>
     <button type="submit">{{ t('au.c_signin_btn') }}</button>
   </form>
-  <p class="auth-note"><button type="button" id="magic-link-btn" onclick="requestMagicLink(event)">Email me a sign-in link</button></p>
-  <p class="auth-note">{{ t('au.c_noacct') }} <a href="/signup">{{ t('au.c_create1') }}</a> · <button type="button" onclick="requestVerify(event)">{{ t('au.c_resend2') }}</button></p>
-  <p id="verify-note">{{ t('au.c_vnote') }} <button type="button" onclick="requestVerify(event)">{{ t('au.c_resend2') }}</button></p>
+  <p class="auth-note"><button type="button" id="magic-link-btn" data-action="magic-link">Email me a sign-in link</button></p>
+  <p class="auth-note">{{ t('au.c_noacct') }} <a href="/signup">{{ t('au.c_create1') }}</a> · <button type="button" data-action="verify-email">{{ t('au.c_resend2') }}</button></p>
+  <p id="verify-note">{{ t('au.c_vnote') }} <button type="button" data-action="verify-email">{{ t('au.c_resend2') }}</button></p>
   <p class="auth-note" style="font-size:11px"><a href="/terms">{{ t('foot.terms') }}</a> · <a href="/privacy">{{ t('foot.privacy') }}</a></p>
   {% include 'locale-switcher.html' %}
 </div>
@@ -123,4 +123,8 @@ form.onsubmit=async e=>{
   }).join('');
 }catch(e){}})();
 </script>
+<script nonce="{{ csp_nonce }}">(function(){
+  document.querySelectorAll('[data-action="magic-link"]').forEach(function(b){b.addEventListener('click',requestMagicLink)});
+  document.querySelectorAll('[data-action="verify-email"]').forEach(function(b){b.addEventListener('click',requestVerify)});
+})();</script>
 </body></html>

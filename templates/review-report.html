@@ -23,7 +23,7 @@
 <header class="rv-report-bar">
   <a href="/" aria-label="Reachmark home"><img src="/static/logo-primary.svg" alt="Reachmark"></a>
   <span>Website review</span>
-  {% if not expired %}<button class="rv-print" type="button" onclick="window.print()">Print / save as PDF</button>{% endif %}
+  {% if not expired %}<button class="rv-print" type="button" id="rv-print">Print / save as PDF</button>{% endif %}
 </header>
 
 {% if expired %}
@@ -94,5 +94,6 @@
   </footer>
 </main>
 {% endif %}
+<script nonce="{{ csp_nonce }}">(function(){var b=document.getElementById('rv-print');if(b)b.addEventListener('click',function(){window.print()});})();</script>
 </body>
 </html>

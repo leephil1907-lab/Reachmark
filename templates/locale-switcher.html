@@ -1,4 +1,4 @@
-<select id="locale-select" class="locale-select" data-native autocomplete="off" aria-label="{{ t('common.language') }}" onchange="setLocale(this.value)">{% for code in locales %}<option value="{{ code }}"{% if code == locale %} selected{% endif %}>{{ locale_names[code] }}</option>{% endfor %}</select>
+<select id="locale-select" class="locale-select" data-native data-locale-select autocomplete="off" aria-label="{{ t('common.language') }}">{% for code in locales %}<option value="{{ code }}"{% if code == locale %} selected{% endif %}>{{ locale_names[code] }}</option>{% endfor %}</select>
 <style nonce="{{ csp_nonce }}">
 .ls-wrap{position:relative;display:inline-block;vertical-align:middle;max-width:100%}
 .ls-btn{display:inline-flex;align-items:center;gap:8px;font:700 12px Manrope,Arial,sans-serif;padding:8px 12px;border-radius:10px;border:1px solid #e2e7d6;background:#fff;color:#0f1a0a;cursor:pointer;white-space:nowrap;max-width:100%}
