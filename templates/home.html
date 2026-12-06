@@ -126,6 +126,37 @@
     </div>
   </div>
 
+
+  <!-- 1c. Studio pulse — real counts only, never invented activity -->
+  <section class="rm-pulse" aria-label="{{ t('home.pulse_aria') }}">
+    <div class="rm-pulse-in">
+      <a class="rm-pulse-cell rm-pulse-state" href="/receptionist" data-rm-health data-online="{{ t('home.pulse_online') }}" data-offline="{{ t('home.pulse_offline') }}">
+        <span class="rm-live"><i class="rm-dot" aria-hidden="true"></i><b data-rm-health-text aria-live="polite">{{ t('home.pulse_online') }}</b><span aria-hidden="true">↗</span></span>
+        <small>{{ t('home.pulse_online_sub') }}</small>
+      </a>
+      <div class="rm-pulse-cell"><b class="rm-num">{{ pulse.library.reviews }}</b><small>{{ t('home.pulse_library') }}</small></div>
+      <div class="rm-pulse-cell"><b class="rm-num">{{ pulse.library.sectors }}</b><small>{{ t('home.pulse_sectors') }}</small></div>
+      {% if pulse.checks %}<div class="rm-pulse-cell"><b class="rm-num">{{ pulse.checks }}</b><small>{{ t('home.pulse_checks') }}</small></div>{% endif %}
+      {% if pulse.reports %}<div class="rm-pulse-cell"><b class="rm-num">{{ pulse.reports }}</b><small>{{ t('home.pulse_reports') }}</small></div>{% endif %}
+      {% if pulse.published %}<div class="rm-pulse-cell"><b class="rm-num">{{ pulse.published }}</b><small>{{ t('home.pulse_published') }}</small></div>{% endif %}
+      <div class="rm-pulse-cell rm-pulse-clock"><b class="rm-num" data-rm-clock>{{ pulse.clock }}</b><small>{{ t('home.pulse_time') }}</small></div>
+    </div>
+    <div class="rm-pulse-foot">
+      {% if pulse.events %}
+      <p class="rm-pulse-latest"><i class="rm-dot" aria-hidden="true"></i> <span class="rm-pulse-latest-k">{{ t('home.pulse_latest') }}</span>
+        {% for e in pulse.events[:3] %}
+        <span class="rm-event">{% if e.kind == 'check' %}{{ t('home.pulse_kind_check') }}{% elif e.kind == 'review' %}{{ t('home.pulse_kind_review') }}{% else %}{{ t('home.pulse_kind_report') }}{% endif %}
+          <time datetime="{{ e.when }}" data-rm-ago>{{ e.when[:10] }}</time>
+        </span>
+        {% endfor %}
+      </p>
+      {% else %}
+      <p class="rm-pulse-latest"><a href="/review">{{ t('home.pulse_invite') }} →</a></p>
+      {% endif %}
+      <span class="rm-pulse-updated">{{ t('home.pulse_updated') }}</span>
+    </div>
+  </section>
+
   <!-- 2. Product: interactive sample report -->
   <section class="rm-workspace-preview" data-motion="fade-up" id="sample-report" aria-labelledby="rm-preview-title">
     <div class="rm-preview-intro">
@@ -245,6 +276,7 @@
       <p class="ed-k"><span class="ed-n">06 /</span> {{ t('foot.samples') }}</p>
       <h2 id="x-concepts-h">{{ t('home.concepts_h') }}</h2>
       <p>{{ t('home.concepts_p') }}</p>
+      <p class="rm-lib-meta">{{ t('home.lib_meta', n=pulse.library.reviews, s=pulse.library.sectors) }}</p>
     </div>
     <div class="x-toolbar">
       <div class="x-tabs" role="group" aria-label="{{ t('home.tabs_aria') }}">
@@ -278,6 +310,58 @@
       {% endfor %}
     </section>
     <p class="x-concepts-all"><a class="x-btn ghost" href="/showcase">{{ t('home.concepts_all') }}{{ icon('arrow-right', 16) }}</a></p>
+  </section>
+
+
+  <!-- 8b. The studio log — real facts, approved client words, no invented proof -->
+  <section class="rm-desk" id="studio-log" aria-labelledby="rm-log-h">
+    <div class="rm-log-col">
+      <p class="ed-k">{{ t('home.log_k') }}</p>
+      <h2 id="rm-log-h">{{ t('home.log_h') }}</h2>
+      <p class="rm-desk-p">{{ t('home.log_p') }}</p>
+
+      <div class="rm-log">
+        <article class="rm-log-item">
+          <span class="rm-chip live"><i class="rm-dot" aria-hidden="true"></i>{{ t('home.log_1_tag') }}</span>
+          <div class="rm-log-body"><h3>{{ t('home.log_1_t') }}</h3><p>{{ t('home.log_1_p') }}</p></div>
+          <a class="rm-log-link" href="/review">{{ t('home.log_1_cta') }}{{ icon('arrow-right', 14) }}</a>
+        </article>
+        <article class="rm-log-item">
+          <span class="rm-chip">{{ t('home.log_2_tag') }}</span>
+          <div class="rm-log-body"><h3>{{ t('home.log_2_t') }}</h3><p>{{ t('home.log_2_p') }}</p></div>
+          <a class="rm-log-link" href="/privacy">{{ t('home.log_2_cta') }}{{ icon('arrow-right', 14) }}</a>
+        </article>
+        <article class="rm-log-item">
+          <span class="rm-chip">{{ t('home.log_3_tag') }}</span>
+          <div class="rm-log-body"><h3>{{ t('home.log_3_t') }}</h3><p>{{ t('home.log_3_p') }}</p></div>
+          <a class="rm-log-link" href="/showcase">{{ t('home.log_3_cta') }}{{ icon('arrow-right', 14) }}</a>
+        </article>
+      </div>
+    </div>
+
+    <aside class="rm-words" aria-labelledby="rm-words-h">
+      <div class="rm-words-head">
+        <h3 id="rm-words-h">{{ t('home.words_h') }}</h3>
+        {% if pulse.rating %}<span class="rm-rating"><b>{{ pulse.rating }}</b> / 5</span>{% endif %}
+      </div>
+      {% if pulse.reviews %}
+      <div class="rm-quote-list">
+        {% for r in pulse.reviews[:2] %}
+        <figure class="rm-quote">
+          <blockquote>“{{ r.text }}”</blockquote>
+          <figcaption><b>{{ r.name }}</b>{% if r.business %} · {{ r.business }}{% endif %}</figcaption>
+        </figure>
+        {% endfor %}
+      </div>
+      {% if pulse.published %}<p class="rm-words-count">{{ t('home.words_rating', n=pulse.published) }}</p>{% endif %}
+      {% else %}
+      <p class="rm-words-none">{{ t('home.words_none') }}</p>
+      {% endif %}
+      <div class="rm-words-links">
+        <a href="https://share.google/Nt8yNTpGW2DX4ExQH" target="_blank" rel="noopener noreferrer">{{ t('home.words_read') }} <span aria-hidden="true">↗</span></a>
+        <a href="/reviews">{{ t('home.words_how') }}{{ icon('arrow-right', 14) }}</a>
+      </div>
+    </aside>
   </section>
 
   <!-- 9. Plans -->

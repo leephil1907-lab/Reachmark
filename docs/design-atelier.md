@@ -27,6 +27,26 @@ The public site should read as a working product, not a pitch deck:
 - **One emphasised plan.** On home and pricing exactly one plan is dark. The
   contrast carries the recommendation; no invented badges or fake metrics.
 
+## Liveness without invented proof
+
+The studio pulse, the studio log and the client-words card exist to make the site
+feel occupied without manufacturing social proof.
+
+- **Real counts only.** `web/public_pulse.py` counts concept reviews and sectors
+  from the actual library, free site checks from `review_scans`, opened review
+  links from `review_links`, and published reviews from `client_reviews`.
+- **Zero means hidden.** A count of zero removes that cell. A rating average is
+  only shown after three approved reviews. Unapproved reviews never appear.
+- **One small activity line.** The newest real events (a check, an opened link,
+  a published review) render as relative-time chips. If there are no events, the
+  line becomes a free-review invitation instead.
+- **A staffed desk, not a fake crowd.** The first cell links to the receptionist
+  and is checked against `/healthz`; the clock is the actual Lagos studio time.
+- **A dated log, not a testimonial wall.** The studio log records work that
+  actually shipped: the public review desk, nonce-only public pages, and the
+  ten-concept library. Client words come from approved reviews or the public
+  Google profile; the page never invents a customer, quote or outcome.
+
 ## Tokens
 
 `body.rm-atelier` defines `--rm-ink`, `--rm-ink-2`, `--rm-bone`, `--rm-paper`,

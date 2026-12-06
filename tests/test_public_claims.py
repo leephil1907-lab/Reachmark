@@ -94,3 +94,19 @@ def test_sample_and_sending_pages_exist():
     opp = (ROOT / "web" / "opportunity.py").read_text(encoding="utf-8")
     assert "def fictional_sample_report" in opp
     assert "/sample-report" in opp
+
+
+def test_home_studio_pulse_uses_real_signals_not_invented_proof():
+    home = (ROOT / "templates" / "home.html").read_text(encoding="utf-8")
+    pulse = (ROOT / "web" / "public_pulse.py").read_text(encoding="utf-8")
+    assert "rm-pulse" in home
+    assert "rm-desk" in home
+    assert "pulse.library.reviews" in home
+    assert "pulse.events" in home
+    assert "review_scans" in pulse
+    assert "client_reviews" in pulse
+    assert "approved=1" in pulse
+    for phrase in ("4.8/5", "127 reviews", "Sarah M.", "David K.", "Trustpilot"):
+        assert phrase not in home
+    en = (ROOT / "static" / "locales" / "en.json").read_text(encoding="utf-8")
+    assert "not client work" in en
