@@ -1,11 +1,11 @@
-import os, csv, io, json, sqlite3, uuid, re, ssl, smtplib, subprocess, sys, time, threading, hmac
+import os, csv, io, json, sqlite3, uuid, re, ssl, smtplib, subprocess, sys, time, threading, hmac, hashlib
 from web.i18n import t as _t, locale_now
 from datetime import datetime, timezone
 from urllib.parse import urlparse
 from email.message import EmailMessage
 import requests
 from web import analytics
-from flask import Flask, g, request, jsonify, render_template, Response, abort, redirect, send_from_directory
+from flask import Flask, g, request, jsonify, render_template, Response, abort, redirect, send_from_directory, session
 
 app = Flask(__name__, template_folder='../templates', static_folder='../static')
 def _money_filter(value, currency='USD'):
@@ -899,7 +899,15 @@ def create_client_review():
         return jsonify(error=_t('er_101', locale_now())), 400
     rid = __import__('uuid').uuid4().hex
     created = now()
+    stamp = time.time()
+    fingerprint = hashlib.sha256((request.remote_addr or 'unknown').encode()).hexdigest()
     with db() as c:
+        c.execute('DELETE FROM review_requests WHERE created < ?', (stamp - 86400,))
+        recent = c.execute('SELECT COUNT(*) FROM review_requests WHERE client_hash=? AND created>?',
+                           (fingerprint, stamp - 3600)).fetchone()[0]
+        if recent >= 3 and not session.get('owner'):
+            return jsonify(error=_t('er_143', locale_now())), 429
+        c.execute('INSERT INTO review_requests(client_hash,created) VALUES(?,?)', (fingerprint, stamp))
         c.execute('INSERT INTO client_reviews VALUES(?,?,?,?,?,?,1)', (rid, name, business, rating, text, created))
     log('review', f'New client review from {name} ({rating}★)')
     return jsonify(ok=True, id=rid), 201

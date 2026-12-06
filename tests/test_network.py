@@ -228,7 +228,8 @@ class WebhookTests(NetworkBase):
         self.client.post('/api/webhooks', json={'url': 'https://crm.example.test/hook',
                                                 'events': ['lead.created']}, headers=self.csrf())
         eid = self.make_event()
-        with patch('requests.post') as post:
+        with patch('agents.agent_scout._public_host', return_value=(True, 'public host verified')), \
+                patch('requests.post') as post:
             r = self.client.post(f'/api/events/{eid}/capture', json={'name': 'Hook Lead'},
                                  headers=self.csrf())
             self.assertEqual(r.status_code, 201, r.data[:200])

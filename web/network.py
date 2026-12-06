@@ -11,12 +11,14 @@ import base64
 import hashlib
 import hmac
 import io
+import ipaddress
 import json
 import os
 import re
 import secrets
 import sqlite3
 import uuid
+from urllib.parse import urlparse
 from datetime import datetime, timedelta, timezone
 
 from web.i18n import t as _t, locale_now
@@ -72,6 +74,37 @@ def row(db, table, rid, owner=None):
     return d
 
 
+def webhook_url_ok(url):
+    """Reject destinations that could reach loopback, link-local or private hosts."""
+    try:
+        parsed = urlparse(url)
+    except ValueError:
+        return False
+    if parsed.scheme not in ('http', 'https') or not parsed.hostname:
+        return False
+    if parsed.username or parsed.password or parsed.fragment:
+        return False
+    try:
+        if parsed.port not in (None, 80, 443):
+            return False
+    except ValueError:
+        return False
+    host = parsed.hostname.lower().rstrip('.')
+    if host in ('localhost', 'localhost.localdomain') or host.endswith(
+            ('.localhost', '.local', '.internal', '.localdomain')):
+        return False
+    if parsed.scheme == 'http' and not host.endswith('.localhost'):
+        return False
+    try:
+        address = ipaddress.ip_address(host)
+    except ValueError:
+        pass
+    else:
+        if not address.is_global:
+            return False
+    return True
+
+
 def dispatch(db, now, log, owner, event, payload):
     """Best-effort HMAC-signed webhook POST. Never raises."""
     if event not in HOOK_EVENTS or not owner:
@@ -95,13 +128,21 @@ def dispatch(db, now, log, owner, event, payload):
         if event not in wanted:
             continue
         try:
+            # Re-check at delivery time: the stored URL was validated when it
+            # was saved, but DNS can change. Never follow a redirect either,
+            # because a public host could redirect into the private network.
+            from agents.agent_scout import _public_host
+            allowed, reason = _public_host(hook['url'])
+            if not allowed:
+                log('webhook', f'Hook {hook["id"][:8]} blocked: {reason}')
+                continue
             sig = hmac.new((hook.get('secret') or '').encode(), body.encode(),
                            hashlib.sha256).hexdigest()
             requests.post(hook['url'], data=body,
                           headers={'Content-Type': 'application/json',
                                    'X-Reachmark-Event': event,
                                    'X-Reachmark-Signature': 'sha256=' + sig},
-                          timeout=5)
+                          timeout=5, allow_redirects=False)
         except Exception as exc:
             try:
                 log('webhook', f'Hook {hook["id"][:8]} failed: {type(exc).__name__}')
@@ -134,32 +175,52 @@ def qr_png_bytes(url, brand=True):
     return buf.getvalue()
 
 
+def _card_url_ok(value, allow_contact=True):
+    """Only ordinary web/contact links may be stored on a public card."""
+    try:
+        parsed = urlparse(str(value or '').strip())
+    except ValueError:
+        return False
+    scheme = (parsed.scheme or '').lower()
+    if scheme in ('http', 'https'):
+        return bool(parsed.hostname) and not parsed.username and not parsed.password
+    if allow_contact and scheme in ('mailto', 'tel'):
+        return bool((parsed.path or '').strip())
+    return False
+
+
+def _one_line(value, limit=500):
+    """Strip CR/LF so a field cannot add new vCard/iCalendar properties."""
+    return re.sub(r'[\r\n]+', ' ', str(value or ''))[:limit]
+
+
 def vcard_text(card):
-    lines = ['BEGIN:VCARD', 'VERSION:3.0', f'FN:{card.get("name") or ""}']
+    lines = ['BEGIN:VCARD', 'VERSION:3.0', f'FN:{_one_line(card.get("name"), 200)}']
     if card.get('org'):
-        lines.append(f'ORG:{card["org"]}')
+        lines.append(f'ORG:{_one_line(card["org"], 200)}')
     if card.get('role'):
-        lines.append(f'TITLE:{card["role"]}')
+        lines.append(f'TITLE:{_one_line(card["role"], 200)}')
     if card.get('phone'):
-        lines.append(f'TEL;TYPE=WORK:{card["phone"]}')
+        lines.append(f'TEL;TYPE=WORK:{_one_line(card["phone"], 100)}')
     if card.get('email'):
-        lines.append(f'EMAIL;TYPE=WORK:{card["email"]}')
+        lines.append(f'EMAIL;TYPE=WORK:{_one_line(card["email"], 250)}')
     if card.get('website'):
-        lines.append(f'URL:{card["website"]}')
+        lines.append(f'URL:{_one_line(card["website"], 1000)}')
     lines.append('END:VCARD')
     return '\r\n'.join(lines) + '\r\n'
 
 
 def ics_text(booking, studio):
     def stamp(value):
-        return re.sub(r'[-:]', '', value)[:15]
+        return re.sub(r'[-:]', '', str(value or ''))[:15]
+    summary = _one_line(studio, 120) + ' — meeting with ' + _one_line(booking.get('name'), 120)
     return ('BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Reachmark//Booking//EN\r\n'
             'BEGIN:VEVENT\r\n'
-            f'UID:{booking["token"]}@reachmark\r\n'
+            f'UID:{_one_line(booking["token"], 64)}@reachmark\r\n'
             f'DTSTAMP:{stamp(datetime.now(timezone.utc).isoformat())}Z\r\n'
             f'DTSTART:{stamp(booking["slot_start"])}\r\n'
             f'DTEND:{stamp(booking["slot_end"])}\r\n'
-            f'SUMMARY:{studio} — meeting with {booking["name"]}\r\n'
+            f'SUMMARY:{summary}\r\n'
             'END:VEVENT\r\nEND:VCALENDAR\r\n')
 
 
@@ -248,8 +309,11 @@ def register_network(app, db, now, log, settings):
             return jsonify(error=_t('nw.e_links', locale_now())), 400
         for link in links:
             if not isinstance(link, dict) or not str(link.get('label', '')).strip() \
-                    or not str(link.get('url', '')).startswith(('https://', 'http://', 'mailto:', 'tel:')):
+                    or not _card_url_ok(link.get('url')):
                 return jsonify(error=_t('nw.e_links', locale_now())), 400
+        website = str(body.get('website', '')).strip()[:500]
+        if website and not _card_url_ok(website, allow_contact=False):
+            return jsonify(error=_t('nw.e_links', locale_now())), 400
         with db() as c:
             count = c.execute('SELECT count(*) FROM cards WHERE owner=?', (current,)).fetchone()[0]
         if count >= 1 and not tier_ok('starter'):
@@ -261,7 +325,7 @@ def register_network(app, db, now, log, settings):
             c.execute('INSERT INTO cards VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
                       (cid, current, name[:120], str(body.get('role', ''))[:120],
                        str(body.get('org', ''))[:160], str(body.get('phone', ''))[:100],
-                       str(body.get('email', ''))[:250], str(body.get('website', ''))[:500],
+                       str(body.get('email', ''))[:250], website,
                        json.dumps([{'label': str(x.get('label', ''))[:60],
                                     'url': str(x.get('url', ''))[:500]} for x in links]),
                        theme, token, 0, stamp, stamp))
@@ -283,11 +347,16 @@ def register_network(app, db, now, log, settings):
             if body['theme'] not in CARD_THEMES:
                 return jsonify(error=_t('nw.e_theme', locale_now())), 400
             fields['theme'] = body['theme']
+        if 'website' in fields and fields['website'] and not _card_url_ok(fields['website'], allow_contact=False):
+            return jsonify(error=_t('nw.e_links', locale_now())), 400
         if 'links' in body:
             links = body['links']
-            if not isinstance(links, list) or len(links) > 8:
+            if not isinstance(links, list) or len(links) > 8 or any(
+                    not isinstance(link, dict) or not str(link.get('label', '')).strip()
+                    or not _card_url_ok(link.get('url')) for link in links):
                 return jsonify(error=_t('nw.e_links', locale_now())), 400
-            fields['links'] = json.dumps(links)[:4000]
+            fields['links'] = json.dumps([{'label': str(x.get('label', ''))[:60],
+                                           'url': str(x.get('url', ''))[:500]} for x in links])[:4000]
         if not fields:
             return jsonify(error=_t('er_080', locale_now())), 400
         fields['updated'] = now()
@@ -329,6 +398,11 @@ def register_network(app, db, now, log, settings):
             card['links'] = json.loads(card.get('links') or '[]')
         except Exception:
             card['links'] = []
+        # Legacy rows may predate URL validation on update.
+        if card.get('website') and not _card_url_ok(card['website'], allow_contact=False):
+            card['website'] = ''
+        card['links'] = [link for link in card['links']
+                         if isinstance(link, dict) and _card_url_ok(link.get('url'))]
         studio = (settings().get('agency') or 'Reachmark').strip()
         return render_template('card.html', card=card, studio=studio,
                                book_url=f'/book/{booking_token}' if has_booking and booking_token else '')
@@ -408,11 +482,15 @@ def register_network(app, db, now, log, settings):
         event = row(db, 'events', eid, current)
         if not event:
             return jsonify(error=_t('er_077', locale_now())), 404
+        # A client only sees captured people that belong to their workspace,
+        # even if a row was moved between owners.
+        scope = '' if current == 'owner' else ' AND l.owner_user_id=?'
+        args = (eid,) if current == 'owner' else (eid, current)
         with db() as c:
             leads = [dict(r) for r in c.execute(
                 'SELECT l.*,el.answers,el.scan_id,el.created AS captured_at FROM leads l '
-                'JOIN event_leads el ON el.lead_id=l.id WHERE el.event_id=? ORDER BY el.created DESC',
-                (eid,))]
+                'JOIN event_leads el ON el.lead_id=l.id WHERE el.event_id=?' + scope +
+                ' ORDER BY el.created DESC', args)]
             quals = [dict(r) for r in c.execute(
                 'SELECT * FROM qualifiers WHERE event_id=? ORDER BY position', (eid,))]
         return jsonify(event=event, leads=leads, qualifiers=quals)
@@ -549,11 +627,15 @@ def register_network(app, db, now, log, settings):
         event = row(db, 'events', eid, current)
         if not event:
             return jsonify(error=_t('er_077', locale_now())), 404
+        scope = '' if current == 'owner' else ' AND l.owner_user_id=?'
+        args = (eid,) if current == 'owner' else (eid, current)
         with db() as c:
             stages = {r['stage']: r['n'] for r in c.execute(
                 'SELECT l.stage AS stage,count(*) AS n FROM leads l '
-                'JOIN event_leads el ON el.lead_id=l.id WHERE el.event_id=? GROUP BY l.stage', (eid,))}
-            captured = c.execute('SELECT count(*) FROM event_leads WHERE event_id=?', (eid,)).fetchone()[0]
+                'JOIN event_leads el ON el.lead_id=l.id WHERE el.event_id=?' + scope +
+                ' GROUP BY l.stage', args)}
+            captured = c.execute('SELECT count(*) FROM event_leads el JOIN leads l ON l.id=el.lead_id '
+                                 'WHERE el.event_id=?' + scope, args).fetchone()[0]
             answered = c.execute(
                 'SELECT count(DISTINCT el.lead_id) FROM event_leads el '
                 'JOIN review_links rl ON rl.lead_id=el.lead_id WHERE el.event_id=? AND rl.status=?',
@@ -902,10 +984,7 @@ def register_network(app, db, now, log, settings):
         body = request.get_json(silent=True) or {}
         url = str(body.get('url', '')).strip()
         events = body.get('events') or []
-        host = re.sub(r'^https?://', '', url).split('/')[0].split(':')[0].lower()
-        local = host in ('localhost', '127.0.0.1')
-        if not re.match(r'https?://', url) or len(url) > 500 \
-                or (url.startswith('http://') and not local) \
+        if not webhook_url_ok(url) or len(url) > 500 \
                 or not isinstance(events, list) or not events \
                 or any(e not in HOOK_EVENTS for e in events):
             return jsonify(error=_t('nw.e_hook', locale_now())), 400

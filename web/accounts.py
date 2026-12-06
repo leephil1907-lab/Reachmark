@@ -1,5 +1,5 @@
 """Client accounts: signup, login, session, plus Reachmark-standard hardening: email verification, password reset, export & close."""
-import re, uuid, time, hashlib, hmac, secrets, os, ssl, smtplib
+import re, uuid, time, hashlib, hmac, secrets, os, ssl, smtplib, json, html as html_lib
 from datetime import datetime, timezone, timedelta
 from flask import request, jsonify, session, render_template, redirect, url_for, Response
 from web.i18n import t as _t, locale_now
@@ -24,8 +24,23 @@ def valid_email(e):
 
 def safe_next(value):
     """Only same-site absolute paths are allowed after sign-in."""
+    from urllib.parse import unquote, urlsplit
     value = (value or '').strip()
     if not value.startswith('/') or value.startswith('//') or len(value) > 400:
+        return ''
+    # Browsers treat "\" as "/" in http(s) URLs and decode percent-escapes
+    # before routing, so /\evil.example and /%5Cevil.example would otherwise
+    # become protocol-relative redirects to another host.
+    decoded = unquote(value)
+    if '\\' in value or '\\' in decoded or decoded.startswith('//'):
+        return ''
+    if any(ord(ch) < 32 or ch in '\r\n\t' for ch in decoded):
+        return ''
+    try:
+        parts = urlsplit(value)
+    except ValueError:
+        return ''
+    if parts.scheme or parts.netloc:
         return ''
     return value
 
@@ -50,10 +65,19 @@ def branded_html(title, text_body, cta_url=None, cta_label=None, base_url=None):
     # Branded HTML mail matching the site: cream canvas, white card, lime CTA.
     from web.public_url import BRAND_PUBLIC_URL
     base = (base_url or BRAND_PUBLIC_URL).rstrip('/')
-    host = base.replace('https://', '').replace('http://', '')
-    safe = text_body.replace('\n', '<br>')
-    foot = _t('au.m_foot', locale_now(), email=support_email())
-    cta = f'<p style="margin:22px 0"><a href="{cta_url}" style="display:inline-block;background:#0f1a0a;color:#d5f268;padding:13px 20px;border-radius:8px;text-decoration:none;font-weight:700;font-family:Manrope,Arial,sans-serif">{cta_label}</a></p>' if cta_url else ''
+    host = html_lib.escape(base.replace('https://', '').replace('http://', ''))
+    # Every value here is plain text supplied by the workspace or a contact.
+    # Escape before the newline-to-<br> conversion so a name or message cannot
+    # inject markup into the branded e-mail.
+    safe = html_lib.escape(str(text_body)).replace('\n', '<br>')
+    title = html_lib.escape(str(title))
+    foot = html_lib.escape(_t('au.m_foot', locale_now(), email=support_email()))
+    cta = ''
+    if cta_url:
+        cta = ('<p style="margin:22px 0"><a href="' + html_lib.escape(str(cta_url), quote=True) +
+               '" style="display:inline-block;background:#0f1a0a;color:#d5f268;padding:13px 20px;'
+               'border-radius:8px;text-decoration:none;font-weight:700;font-family:Manrope,Arial,sans-serif">' +
+               html_lib.escape(str(cta_label or '')) + '</a></p>')
     html = f"""<!doctype html><html><body style="margin:0;background:#eef6d1;font-family:Manrope,Arial,sans-serif;color:#1a2315">
 <div style="max-width:560px;margin:0 auto;padding:28px">
 <div style="background:#ffffff;border:1px solid #e2e7d6;border-radius:16px;padding:28px">
@@ -69,7 +93,11 @@ def branded_html(title, text_body, cta_url=None, cta_label=None, base_url=None):
 
 def send_branded(to_email, subject, text_body, html_title=None, cta_url=None, cta_label=None, db=None):
     """Try SMTP; on missing config or failure, queue to mail_outbox for owner review. Returns (sent:bool, outbox_id)."""
-    to_email = to_email.strip().lower()
+    to_email = str(to_email).strip().lower()
+    # Header values must be a single line: a newline in a contact name or a
+    # portal subject would otherwise make the message unbuildable or, in the
+    # worst case, inject an extra header.
+    subject = ' '.join(str(subject).splitlines()).strip()[:200]
     from web.public_url import BRAND_PUBLIC_URL
     base = get_base_url() if 'request' in globals() else BRAND_PUBLIC_URL
     # Build HTML if title given
@@ -346,6 +374,12 @@ f.onsubmit=async e=>{e.preventDefault();msg.style.display='none';ok.style.displa
     @app.get('/reset/<token>')
     def reset_page(token):
         _rl = locale_now()
+        # Tokens are token_urlsafe(32). Reject anything else before reflecting
+        # the path into the inline script; this prevents reflected XSS.
+        if not re.fullmatch(r'[A-Za-z0-9_-]{20,128}', token or ''):
+            return Response('<!doctype html><html><body>This reset link is not valid.</body></html>',
+                            mimetype='text/html'), 400
+        token_json = json.dumps(token)
         return render_template('reset.html', token=token) if os.path.exists(os.path.join(app.root_path,'templates','reset.html')) else Response((f"""
 <!doctype html><html lang="{_rl}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Choose new password · Reachmark</title><link rel="stylesheet" href="/static/fonts.css"><style>
 .auth-page{{margin:0;background:#e9edde;color:#26351e;min-height:100vh;display:grid;place-items:center;font-family:Manrope,Arial,sans-serif}}.auth-card{{box-sizing:border-box;width:min(480px,calc(100% - 32px));padding:40px;background:#fff;border:1px solid #d2d8c7;border-radius:22px;box-shadow:0 22px 70px #24311b10}}
@@ -357,7 +391,7 @@ f.onsubmit=async e=>{e.preventDefault();msg.style.display='none';ok.style.displa
 <script>
 let csrf='';(async()=>{{try{{let r=await fetch('/api/auth/csrf');let j=await r.json();csrf=j.csrf||''}}catch(e){{}}}})();
 const f=document.getElementById('f'),msg=document.getElementById('msg'),ok=document.getElementById('ok');
-f.onsubmit=async e=>{{e.preventDefault();msg.style.display='none';const pw=document.getElementById('pw').value, pw2=document.getElementById('pw2').value; if(pw!==pw2){{msg.textContent='{_t('au.js_nomatch', _rl)}';msg.style.display='block';return}}; try{{let r=await fetch('/api/auth/reset',{{method:'POST',headers:{{'Content-Type':'application/json','X-CSRF-Token':csrf}},body:JSON.stringify({{token:"{token}",password:pw}})}});let j=await r.json();if(!r.ok) throw new Error(j.error||'{_t('au.r_noreset', _rl)}'); ok.textContent='{_t('au.r_done', _rl)}';ok.style.display='block'; setTimeout(()=>location.href='/signin',1200);}}catch(err){{msg.textContent=err.message;msg.style.display='block';}} }};
+f.onsubmit=async e=>{{e.preventDefault();msg.style.display='none';const pw=document.getElementById('pw').value, pw2=document.getElementById('pw2').value; if(pw!==pw2){{msg.textContent='{_t('au.js_nomatch', _rl)}';msg.style.display='block';return}}; try{{let r=await fetch('/api/auth/reset',{{method:'POST',headers:{{'Content-Type':'application/json','X-CSRF-Token':csrf}},body:JSON.stringify({{token:{token_json},password:pw}})}});let j=await r.json();if(!r.ok) throw new Error(j.error||'{_t('au.r_noreset', _rl)}'); ok.textContent='{_t('au.r_done', _rl)}';ok.style.display='block'; setTimeout(()=>location.href='/signin',1200);}}catch(err){{msg.textContent=err.message;msg.style.display='block';}} }};
 </script></body></html>"""), mimetype='text/html')
 
     @app.get('/verify/<token>')
@@ -423,6 +457,8 @@ f.onsubmit=async e=>{{e.preventDefault();msg.style.display='none';const pw=docum
             return jsonify(error=_t('au.e_pw8', locale_now())),400
         if len(name) > 120:
             return jsonify(error=_t('au.e_namelong', locale_now())),400
+        if not _auth_mail_allowed(email):
+            return jsonify(error=_t('au.e_many', locale_now())),429
         if get_user_by_email(email):
             return jsonify(error=_t('au.e_exists', locale_now())),409
         client_hash = hashlib.sha256((request.remote_addr or 'unknown').encode()).hexdigest()
@@ -478,8 +514,13 @@ f.onsubmit=async e=>{{e.preventDefault();msg.style.display='none';const pw=docum
                 return jsonify(error=_t('au.e_lock', locale_now())),429
             user = c.execute('SELECT * FROM users WHERE lower(email)=lower(?)', (email,)).fetchone()
             valid = False
-            if user and user['is_active']:
-                valid = check_password_hash(user['password_hash'], password)
+            stored_hash = user['password_hash'] if user else None
+            if user and user['is_active'] and isinstance(stored_hash, str) and stored_hash:
+                try:
+                    valid = check_password_hash(stored_hash, password)
+                except (TypeError, ValueError):
+                    # Malformed or OAuth-only hashes must fail closed, not 500.
+                    valid = False
             if not valid:
                 failures = (row['failures'] if row and row['blocked_until'] > time.time() else 0) + 1
                 c.execute('INSERT OR REPLACE INTO login_attempts VALUES(?,?,?)', (client_hash, failures, time.time()+900))
@@ -517,6 +558,23 @@ f.onsubmit=async e=>{{e.preventDefault();msg.style.display='none';const pw=docum
                 return jsonify(role='client', authenticated=True, email=user['email'], name=user['name'], id=user['id'], email_verified=bool(user['email_verified']), is_active=bool(user['is_active']), tier=tier, tier_active=tier_active, tier_expires=tier_expires)
         return jsonify(role='none', authenticated=False),401
 
+    def _auth_mail_allowed(email, per_ip=5, per_email=3):
+        """Shared throttle for account e-mails (magic link, reset, verification)."""
+        stamp = time.time()
+        client_hash = hashlib.sha256((request.remote_addr or 'unknown').encode()).hexdigest()
+        email_hash = hashlib.sha256((email or '').strip().lower().encode()).hexdigest()
+        with db() as c:
+            c.execute('DELETE FROM magic_link_requests WHERE created < ?', (stamp - 86400,))
+            if c.execute('SELECT COUNT(*) FROM magic_link_requests WHERE client_hash=? AND created>?',
+                         (client_hash, stamp - 900)).fetchone()[0] >= per_ip:
+                return False
+            if c.execute('SELECT COUNT(*) FROM magic_link_requests WHERE email_hash=? AND created>?',
+                         (email_hash, stamp - 3600)).fetchone()[0] >= per_email:
+                return False
+            c.execute('INSERT INTO magic_link_requests(client_hash,email_hash,created) VALUES(?,?,?)',
+                      (client_hash, email_hash, stamp))
+        return True
+
     @app.post('/api/auth/request-verification')
     def request_verification():
         # Auth required: client or email provided
@@ -524,17 +582,21 @@ f.onsubmit=async e=>{{e.preventDefault();msg.style.display='none';const pw=docum
         email = str(data.get('email','')).strip().lower()
         # If logged in as client, use that
         cid = session.get('client_id')
+        signed_in = bool(cid and session.get('role') == 'client')
         target = None
-        if cid and session.get('role')=='client':
+        if signed_in:
             target = get_user_by_id(cid)
         elif email and valid_email(email):
             target = get_user_by_email(email)
         else:
             return jsonify(error=_t('au.e_signin_email', locale_now())),400
         if not target:
-            return jsonify(error=_t('au.e_noacct', locale_now())),404
+            # Do not disclose whether an account exists for this address.
+            return jsonify(ok=True), 200
         if target['email_verified']:
-            return jsonify(ok=True, already_verified=True)
+            return jsonify(ok=True, already_verified=True) if signed_in else jsonify(ok=True), 200
+        if not _auth_mail_allowed(target['email']):
+            return jsonify(ok=True), 200
         # Rate limit: don't spam
         with db() as c:
             row = c.execute('SELECT verification_expires FROM users WHERE id=?', (target['id'],)).fetchone()
@@ -558,7 +620,11 @@ f.onsubmit=async e=>{{e.preventDefault();msg.style.display='none';const pw=docum
         if not valid_email(email):
             return jsonify(error=_t('au.e_email', locale_now())),400
         user = get_user_by_email(email)
-        # Always return ok to avoid enumeration
+        # Always return ok to avoid enumeration, and throttle before touching a
+        # token so this endpoint cannot be used to bomb an inbox or invalidate
+        # a victim's pending reset link repeatedly.
+        if not _auth_mail_allowed(email):
+            return jsonify(ok=True)
         if user and user['is_active']:
             token = secrets.token_urlsafe(32)
             expires = (datetime.now(timezone.utc) + timedelta(hours=1)).isoformat()

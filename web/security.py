@@ -156,7 +156,13 @@ def install_security(app, db):
                             if not hmac.compare_digest(supplied,session.get('csrf','')):return jsonify(error=_t('au.sec_csrf', locale_now())),403
                         return
             except Exception:
-                pass
+                # Fail closed. A database error while validating a client session
+                # must never fall through to the unauthenticated branch, which
+                # would skip the tier and CSRF checks for this request.
+                session.clear()
+                if request.path.startswith('/api/'):
+                    return jsonify(error=_t('au.sec_srv', locale_now(), ref='session')), 401
+                return redirect('/signin')
         configured=bool(_clean_secret(os.getenv('OWNER_PASSWORD_HASH')) or os.getenv('DASHBOARD_PASSWORD'))
         # Credential rotation invalidates existing sessions as well as future logins.
         revision=hashlib.sha256((_clean_secret(os.getenv('OWNER_PASSWORD_HASH')) or os.getenv('DASHBOARD_PASSWORD','')).encode()).hexdigest()
@@ -224,7 +230,20 @@ def install_security(app, db):
         if production:response.headers['X-Frame-Options']='SAMEORIGIN'
         nonce=getattr(g,'csp_nonce','')
         response.headers['Content-Security-Policy']=_csp({'frame-ancestors': ["'self'"]} if production else None,nonce)
+        response.headers.setdefault('X-Content-Type-Options','nosniff')
+        response.headers.setdefault('Referrer-Policy','strict-origin-when-cross-origin')
+        response.headers['Permissions-Policy']='camera=(), microphone=(), geolocation=(self), payment=(), usb=()'
         if production:response.headers['Strict-Transport-Security']='max-age=31536000'
+        # API responses can contain client data or one-time tokens; never let a
+        # shared cache or the browser keep them beyond the response.
+        if request.path.startswith('/api/'):
+            response.headers['Cache-Control']='no-store'
+        # Tokenized shared pages and account flows must not be indexed or kept
+        # by a shared cache; the token is the only credential for the page.
+        if request.path.startswith(('/report/','/brief/','/proposal/','/r/','/p/','/c/',
+                                    '/book/','/o/','/unsubscribe/','/verify/','/reset/','/magic-link/')):
+            response.headers['Cache-Control']='no-store'
+            response.headers['X-Robots-Tag']='noindex, nofollow'
         if request.path in ('/login','/logout','/admin'):response.headers['Cache-Control']='no-store';response.headers['X-Robots-Tag']='noindex, nofollow'
         return response
     sentry_dsn=_clean_secret(os.getenv('SENTRY_DSN',''))
