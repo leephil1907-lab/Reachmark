@@ -3073,5 +3073,6 @@
   "home.plan_scope_l": "Written scope",
   "home.plan_scope_v": "Scoped",
   "home.plan_build_l": "Rebuild",
-  "home.plan_build_v": "Fixed"
+  "home.plan_build_v": "Fixed",
+  "nav.free_review": "Free review"
 }

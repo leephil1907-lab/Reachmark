@@ -285,3 +285,45 @@ class MailHeaderTests(BillingBase):
         self.assertTrue(ok)
         self.assertNotIn('\n', sent['msg']['Subject'])
         self.assertIsNone(sent['msg']['Bcc'])
+
+
+class PublicCspTests(BillingBase):
+    def test_public_pages_block_inline_event_attributes(self):
+        for path in ('/', '/pricing', '/signin', '/signup'):
+            r = self.client.get(path)
+            self.assertEqual(r.status_code, 200, path)
+            policy = r.headers.get('Content-Security-Policy', '')
+            self.assertIn("script-src-attr 'none'", policy, path)
+            self.assertNotIn("script-src-attr 'unsafe-inline'", policy, path)
+
+    def test_public_templates_have_no_inline_event_handlers(self):
+        import re
+        from pathlib import Path
+        templates = Path('templates')
+        public = ['home.html', 'pricing.html', 'app.html', 'client_login.html',
+                  'signup.html', 'review.html', 'preview.html', 'review-answer.html',
+                  'review-report.html', 'locale-switcher.html', 'header-public.html']
+        pattern = re.compile(r'(?<![\w.-])on(?:click|change|input|submit|error|load)\s*=\s*["\']')
+        for name in public:
+            text = (templates / name).read_text()
+            self.assertIsNone(pattern.search(text), f'{name} still has an inline event handler')
+
+
+class AtelierAssetsTests(BillingBase):
+    def test_atelier_layer_is_wired_and_assets_exist(self):
+        from pathlib import Path
+        self.assertTrue(Path('static/atelier.css').is_file())
+        self.assertTrue(Path('static/atelier.js').is_file())
+        home = self.client.get('/').get_data(as_text=True)
+        self.assertIn('rm-atelier', home)
+        self.assertIn('/static/atelier.css', home)
+        self.assertIn('/static/atelier.js', home)
+        self.assertIn('data-rm-moss', home)
+
+
+class CspAttributePolicyTests(BillingBase):
+    def test_attribute_policy_is_opt_in(self):
+        from web.security import _csp
+        self.assertIn("script-src-attr 'none'", _csp())
+        self.assertIn("script-src-attr 'unsafe-inline'", _csp(inline_attr=True))
+        self.assertIn("'nonce-test'", _csp(nonce='test'))

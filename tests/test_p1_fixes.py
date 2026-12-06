@@ -196,7 +196,7 @@ class P1Tests(unittest.TestCase):
         self.assertEqual(len(script_src), 1)
         self.assertNotIn("'unsafe-inline'", script_src[0])
         self.assertIn("'nonce-", script_src[0])
-        self.assertIn("script-src-attr 'unsafe-inline'", policy)
+        self.assertIn("script-src-attr 'none'", policy)
         style_src = [part for part in policy.split(';') if part.strip().startswith('style-src ')]
         self.assertEqual(len(style_src), 1)
         self.assertNotIn("'unsafe-inline'", style_src[0])

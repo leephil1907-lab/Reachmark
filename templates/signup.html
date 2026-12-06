@@ -48,7 +48,7 @@ button[type=submit]:disabled{opacity:.65;cursor:wait;transform:none}
     </div>
     <button type="submit">{{ t('au.s_create') }}</button>
   </form>
-  <div id="verify-hint">{{ t('au.s_v1') }} <button type="button" onclick="requestVerify(event)">{{ t('au.s_resend') }}</button></div>
+  <div id="verify-hint">{{ t('au.s_v1') }} <button type="button" data-action="verify-email">{{ t('au.s_resend') }}</button></div>
   <p class="auth-note">{{ t('au.s_note1') }} <a href="/signin">{{ t('au.s_signin') }}</a></p>
   <p class="auth-note" style="font-size:11px">{{ t('au.s_priv') }} · <a href="/terms">{{ t('foot.terms') }}</a> · <a href="/privacy">{{ t('foot.privacy') }}</a></p>
   {% include 'locale-switcher.html' %}
@@ -126,4 +126,7 @@ form.onsubmit=async e=>{
   }).join('');
 }catch(e){}})();
 </script>
+<script nonce="{{ csp_nonce }}">(function(){
+  document.querySelectorAll('[data-action="verify-email"]').forEach(function(b){b.addEventListener('click',requestVerify)});
+})();</script>
 </body></html>

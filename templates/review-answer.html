@@ -21,7 +21,7 @@
 <script src="https://sites.super.myninja.ai/_assets/ninja-daytona-script.js"></script>
 </head><body>
 <div class="card">
-  <div class="brand"><img src="/static/logo-primary.png" alt="Reachmark" onerror="this.style.display='none'"><span><b>Reachmark</b><small>FIND POTENTIAL · MAKE YOUR MARK</small></span></div>
+  <div class="brand"><img src="/static/logo-primary.png" alt="Reachmark" data-onerror="hide"><span><b>Reachmark</b><small>FIND POTENTIAL · MAKE YOUR MARK</small></span></div>
   <div class="tick">{{ icon('check',26) }}</div>
   <h1>{{ t('rv.thanks') }}</h1>
   <span class="answer">{{ response.label }}</span>
@@ -30,4 +30,16 @@
   <p><a class="back" href="/r/{{ link.token }}">← {{ t('rv.idea') }}</a></p>
   <div class="foot">{{ t('rv.bar_p', s=studio, n=lead.name) }}<br>{{ t('rv.foot') }}</div>
 </div>
+<script nonce="{{ csp_nonce }}">(function(){
+  document.querySelectorAll('[data-onerror]').forEach(function(img){
+    function fail(){
+      var mode=img.getAttribute('data-onerror');
+      if(mode==='hide')img.style.display='none';
+      else if(mode==='remove-parent'&&img.closest('button'))img.closest('button').remove();
+      else img.remove();
+    }
+    img.addEventListener('error',fail);
+    if(img.complete&&!img.naturalWidth)fail();
+  });
+})();</script>
 </body></html>

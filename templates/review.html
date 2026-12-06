@@ -13,7 +13,7 @@
 <div id="progress" aria-hidden="true"></div>
 
 <header class="nav" id="nav">
-  <a class="brand" href="#top">{% if site and site.theme.logo %}<img src="{{ site.theme.logo }}" alt="{{ lead.name }} logo" onerror="this.remove()">{% elif site and site.brandmark %}<span class="mark">{{ site.brandmark|safe }}</span>{% endif %}{{ lead.name }}<i>.</i></a>
+  <a class="brand" href="#top">{% if site and site.theme.logo %}<img src="{{ site.theme.logo }}" alt="{{ lead.name }} logo" data-onerror="remove">{% elif site and site.brandmark %}<span class="mark">{{ site.brandmark|safe }}</span>{% endif %}{{ lead.name }}<i>.</i></a>
   <nav class="links">
     <a href="#about">{{ t('pc.about') }}</a>
     <a href="#offers">{{ t('pc.offers_k') }}</a>
@@ -96,7 +96,7 @@
 <div class="band"><div class="wrap" style="padding-top:70px;padding-bottom:70px"><section id="gallery" style="scroll-margin-top:90px">
   <div class="sec-eyebrow rv">{{ t('pc.gallery') }}</div>
   <h2 class="rv rv-d1">{{ t('pc.meet', n=lead.name) }}</h2>
-  <div class="shots">{% for img in site.images[:6] %}<button type="button" class="rv rv-d{{ loop.index }}" data-full="{{ img.url }}" data-cap="{{ img.alt or lead.name }}" aria-label="{{ lead.name }} — {{ loop.index }}"><img src="{{ img.url }}" alt="{{ img.alt or lead.name }}" loading="lazy" onerror="this.closest('button').remove()"><figcaption>{{ img.alt or lead.name }}</figcaption></button>{% endfor %}</div>
+  <div class="shots">{% for img in site.images[:6] %}<button type="button" class="rv rv-d{{ loop.index }}" data-full="{{ img.url }}" data-cap="{{ img.alt or lead.name }}" aria-label="{{ lead.name }} — {{ loop.index }}"><img src="{{ img.url }}" alt="{{ img.alt or lead.name }}" loading="lazy" data-onerror="remove-parent"><figcaption>{{ img.alt or lead.name }}</figcaption></button>{% endfor %}</div>
 </section></div></div>
 <dialog id="lightbox" aria-label="{{ t('pc.gallery') }}"><img id="lb-img" src="" alt=""><p id="lb-cap"></p></dialog>
 {% endif %}
@@ -172,6 +172,7 @@ document.querySelectorAll('.mag').forEach(function(b){b.addEventListener('pointe
 var cv=document.getElementById('stars');if(cv&&!RM){var AC=cv.dataset.accent||'#b3541e';function hexRGB(h){var m=/^#([0-9a-f]{6})$/i.exec(h||'');if(!m)return[179,84,30];return[parseInt(m[1].slice(0,2),16),parseInt(m[1].slice(2,4),16),parseInt(m[1].slice(4,6),16)]}var ARC=hexRGB(AC),BC=hexRGB(cv.dataset.ink||'#f2f5ea');var ctx=cv.getContext('2d'),W,H,ps=[];function size(){var h=cv.parentElement;W=cv.width=h.offsetWidth;H=cv.height=h.offsetHeight}size();addEventListener('resize',size);for(var i=0;i<90;i++)ps.push({x:Math.random(),y:Math.random(),r:Math.random()*1.6+.4,s:Math.random()*1.2+.3,p:Math.random()*6.28,l:Math.random()<.25});(function loop(t){ctx.clearRect(0,0,W,H);for(var i=0;i<ps.length;i++){var p=ps[i];p.y-=p.s/H*2;if(p.y<-.02){p.y=1.02;p.x=Math.random()}var tw=.35+.65*Math.abs(Math.sin(t/1600+p.p));ctx.beginPath();ctx.arc(p.x*W,p.y*H,p.r,0,6.28);ctx.fillStyle=p.l?'rgba('+ARC[0]+','+ARC[1]+','+ARC[2]+','+(tw*.9)+')':'rgba('+BC[0]+','+BC[1]+','+BC[2]+','+(tw*.5)+')';ctx.fill()}requestAnimationFrame(loop)})(0)}
 var lb=document.getElementById('lightbox');if(lb){var lbImg=document.getElementById('lb-img'),lbCap=document.getElementById('lb-cap');document.querySelectorAll('.shots button').forEach(function(b){b.addEventListener('click',function(){lbImg.src=b.dataset.full;lbImg.alt=b.dataset.cap;lbCap.textContent=b.dataset.cap;if(lb.showModal)lb.showModal()})});lb.addEventListener('click',function(e){if(e.target===lb)lb.close()})}
 var wf=document.getElementById('w-form');if(wf){var wn=document.getElementById('w-name'),wc=document.getElementById('w-contact'),wd=document.getElementById('w-detail'),sum=document.getElementById('w-sum');function echo(){var bits=[wn.value.trim(),wc.value.trim(),wd.value.trim()].filter(Boolean);sum.textContent=bits.join('  ·  ').slice(0,110)}[wn,wc,wd].forEach(function(el){el.addEventListener('input',echo)});wf.addEventListener('submit',function(e){e.preventDefault();if(!wn.value.trim()||!wc.value.trim()||!wd.value.trim()){sum.textContent='…';[wn,wc,wd].forEach(function(el){if(!el.value.trim())el.focus()});return}wf.style.display='none';document.getElementById('w-echo').textContent=sum.textContent;document.getElementById('w-done').classList.add('show')})}
+document.querySelectorAll('[data-onerror]').forEach(function(img){function fail(){var mode=img.getAttribute('data-onerror');if(mode==='remove-parent'&&img.closest('button')){img.closest('button').remove()}else{img.remove()}}img.addEventListener('error',fail);if(img.complete&&!img.naturalWidth)fail();});
 var sk=document.getElementById('sticky');if(sk){addEventListener('scroll',function(){sk.classList.toggle('show',scrollY>innerHeight*.75)},{passive:true})}})();</script>
 <script src="/static/i18n.js" defer></script><script src="/static/reveal.js" defer></script><script src="/static/magnet.js" defer></script><script src="/static/pwa.js" defer></script>
 </body></html>
