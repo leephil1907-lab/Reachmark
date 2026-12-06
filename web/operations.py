@@ -45,7 +45,7 @@ def money(value,currency,optional=False):
         n=Decimal(str(value or '0'));factor=10**CURRENCIES[currency]
         if not n.is_finite() or n<0 or n>Decimal('1000000000000') or n*factor!=(n*factor).to_integral_value(): raise ValueError()
         return int(n*factor)
-    except (InvalidOperation,ValueError): raise ValueError(_t('er_043', locale_now()))
+    except (InvalidOperation,ValueError,KeyError): raise ValueError(_t('er_043', locale_now()))
 
 def register_operations(app,db,now,log):
     with db() as c:

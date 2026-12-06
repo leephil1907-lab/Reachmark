@@ -98,7 +98,15 @@ def register_oauth(app, db, now, log):
             mode = 'signin'
         state = secrets.token_urlsafe(24)
         pending = session.get('oauth_pending') or {}
-        pending[state] = {'provider': provider, 'mode': mode, 'ts': time.time()}
+        # Only live, unreplayed states are kept. Without this prune an attacker
+        # could grow the signed session cookie without limit by starting and
+        # abandoning sign-in flows.
+        now_ts = time.time()
+        pending = {key: value for key, value in pending.items()
+                   if isinstance(value, dict) and now_ts - value.get('ts', 0) <= 600}
+        pending[state] = {'provider': provider, 'mode': mode, 'ts': now_ts}
+        if len(pending) > 4:
+            pending = dict(sorted(pending.items(), key=lambda item: item[1].get('ts', 0))[-4:])
         session['oauth_pending'] = pending
         q = urllib.parse.urlencode({
             'client_id': os.environ[p['id_key']].strip(),
@@ -136,12 +144,26 @@ def register_oauth(app, db, now, log):
         except Exception as e:
             log('auth', f'OAuth provider error provider={provider} error={e}')
             return redirect(f'{target_page}?oauth=error', 302)
-        email = str(me.get('email') or (me.get('mail') or '')).strip().lower()
+        # Never link or create an account from a provider address the provider
+        # has not verified. Otherwise anyone who can set an unverified e-mail at
+        # Google/Microsoft could sign in as an existing Reachmark account.
+        if provider == 'google' and me.get('email_verified') is not True:
+            log('auth', 'OAuth callback rejected (unverified Google email)')
+            return redirect(f'{target_page}?oauth=noemail', 302)
+        if me.get('email_verified') is False:
+            log('auth', f'OAuth callback rejected (unverified {p["name"]} email)')
+            return redirect(f'{target_page}?oauth=noemail', 302)
+        email = str(me.get('email') or me.get('mail') or me.get('userPrincipalName') or '').strip().lower()
         name = str(me.get('name') or me.get('displayName') or '').strip()[:120]
         if '@' not in email:
             return redirect(f'{target_page}?oauth=noemail', 302)
         with db() as c:
             user = c.execute('SELECT * FROM users WHERE lower(email)=lower(?)', (email,)).fetchone()
+            if user and not user['is_active']:
+                # A suspended or closed account must not be revived by OAuth,
+                # and its address must not be reused to create a fresh account.
+                log('auth', f'OAuth callback rejected (inactive account) provider={provider}')
+                return redirect(f'{target_page}?oauth=error', 302)
             if user:
                 uid = user['id']
                 c.execute('UPDATE users SET email_verified=1, updated=? WHERE id=?', (now(), uid))

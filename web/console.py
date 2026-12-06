@@ -5,9 +5,11 @@ hand (bank transfer, crypto approval, goodwill), pause accounts, and
 review the payment log. Clients never reach these endpoints.
 """
 import csv
+import hashlib
 import io
 import json
 import os
+import time
 import uuid
 
 from flask import Response, jsonify, request, session
@@ -22,6 +24,9 @@ def ensure_console(db):
     with db() as c:
         c.execute('''CREATE TABLE IF NOT EXISTS newsletter_subscribers(
             email TEXT PRIMARY KEY, source TEXT, active INTEGER DEFAULT 1, created TEXT)''')
+        c.execute('''CREATE TABLE IF NOT EXISTS newsletter_requests(
+            client_hash TEXT, created REAL)''')
+        c.execute('CREATE INDEX IF NOT EXISTS idx_newsletter_requests ON newsletter_requests(client_hash, created)')
 
 
 def _denied():
@@ -40,7 +45,16 @@ def register_console(app, db, now, log):
         if not valid_email(email):
             return jsonify(error=_t('au.e_email', locale_now())), 400
         source = str(v.get('source', ''))[:120]
+        stamp = time.time()
+        fingerprint = hashlib.sha256((request.remote_addr or 'unknown').encode()).hexdigest()
         with db() as c:
+            c.execute('DELETE FROM newsletter_requests WHERE created < ?', (stamp - 86400,))
+            recent = c.execute('SELECT COUNT(*) FROM newsletter_requests WHERE client_hash=? AND created>?',
+                               (fingerprint, stamp - 3600)).fetchone()[0]
+            if recent >= 5:
+                return jsonify(error=_t('er_143', locale_now())), 429
+            c.execute('INSERT INTO newsletter_requests(client_hash,created) VALUES(?,?)',
+                      (fingerprint, stamp))
             c.execute('INSERT INTO newsletter_subscribers VALUES(?,?,1,?) '
                       'ON CONFLICT(email) DO UPDATE SET active=1', (email, source, now()))
         log('newsletter', f'Newsletter sign-up: {email}')
@@ -174,6 +188,13 @@ def register_console(app, db, now, log):
         buf = io.StringIO()
         w = csv.writer(buf)
         w.writerow(['email', 'source', 'active', 'created'])
-        w.writerows(rows)
+
+        # `source` comes from a public sign-up form; neutralise spreadsheet
+        # formulas before the owner opens the export in Excel/Sheets.
+        def cell(value):
+            text = '' if value is None else str(value)
+            return "'" + text if text.startswith(('=', '+', '-', '@', '\t', '\r')) else text
+
+        w.writerows([cell(value) for value in row] for row in rows)
         return Response(buf.getvalue(), mimetype='text/csv',
                         headers={'Content-Disposition': 'attachment; filename=reachmark-newsletter.csv'})

@@ -6,7 +6,7 @@ page scores, funding news and response likelihood are recorded or absent.
 """
 from __future__ import annotations
 
-import json, secrets, uuid
+import hashlib, json, secrets, time, uuid
 from datetime import datetime, timezone, timedelta
 from flask import jsonify, render_template, request, abort, session
 
@@ -78,6 +78,7 @@ def ensure_tables(db):
             findings TEXT NOT NULL, next_offer TEXT NOT NULL, started TEXT NOT NULL,
             updated TEXT NOT NULL, owner_user_id TEXT
         );
+        CREATE TABLE IF NOT EXISTS brief_requests(client_hash TEXT, created REAL);
         CREATE TABLE IF NOT EXISTS market_briefs(
             id TEXT PRIMARY KEY, token TEXT UNIQUE NOT NULL, name TEXT NOT NULL, email TEXT,
             city TEXT, category TEXT, need TEXT NOT NULL, spec TEXT NOT NULL,
@@ -1112,7 +1113,14 @@ def register_platform(app, db, now, log):
         spec = market_spec(name, category, city, need)
         token = secrets.token_urlsafe(12)
         bid = uuid.uuid4().hex
+        stamp = time.time()
+        fingerprint = hashlib.sha256((request.remote_addr or 'unknown').encode()).hexdigest()
         with db() as c:
+            c.execute('DELETE FROM brief_requests WHERE created < ?', (stamp - 86400,))
+            if c.execute('SELECT COUNT(*) FROM brief_requests WHERE client_hash=? AND created>?',
+                         (fingerprint, stamp - 3600)).fetchone()[0] >= 5:
+                return jsonify(error='Too many briefs from this network. Try again later.'), 429
+            c.execute('INSERT INTO brief_requests(client_hash,created) VALUES(?,?)', (fingerprint, stamp))
             c.execute('INSERT INTO market_briefs VALUES(?,?,?,?,?,?,?,?,?,?)',
                       (bid, token, name, email, city, category, need, json.dumps(spec), 'new', now()))
         log('market', f'Brief from {name}')

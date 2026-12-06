@@ -1673,14 +1673,26 @@ def register_revenue_os(app, db, now, log):
                     WHERE {where} ORDER BY g.updated DESC LIMIT 40''', args)]
         return jsonify(items=rows, count=len(rows))
 
+    def _agency_only():
+        # In an owner-locked deployment these are agency actions. In an open
+        # local/test workspace (no owner credential configured) the console is
+        # intentionally open, matching the rest of the app.
+        from web.agent_tools import owner_locked
+        return owner_locked() and not session.get('owner')
+
     @app.post('/api/os/growth/refresh')
     def os_growth_refresh():
+        # Global scan across every workspace: an agency action, not a client one.
+        if _agency_only():
+            return jsonify(error='Owner access required.'), 403
         n = refresh_growth(db, now)
         log('growth', f'Refreshed post-delivery watches; {n} new offer(s)')
         return jsonify(created=n)
 
     @app.post('/api/os/backfill')
     def os_backfill():
+        if _agency_only():
+            return jsonify(error='Owner access required.'), 403
         result = backfill(db, now)
         return jsonify(result)
 

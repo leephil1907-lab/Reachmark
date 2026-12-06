@@ -91,7 +91,8 @@ form.onsubmit=async e=>{
     let j=await r.json();
     if(!r.ok) throw new Error(j.error||T_('au.js_unable','unable'));
     const nextPath=new URLSearchParams(location.search).get('next')||'';
-    location.href=(nextPath.startsWith('/')&&!nextPath.startsWith('//'))?nextPath:'/dashboard';
+    let safePath='';try{const decoded=decodeURIComponent(nextPath||'');if(nextPath&&nextPath.startsWith('/')&&!nextPath.startsWith('//')&&!nextPath.includes('\\')&&!decoded.startsWith('//')&&!decoded.includes('\\'))safePath=nextPath;}catch(e){}
+    location.href=safePath||'/dashboard';
   }catch(err){msg.textContent=err.message;msg.style.display='block';btn.disabled=false;btn.textContent=T_('au.c_signin_btn','signin');}
 };
 (function(){

@@ -655,7 +655,7 @@ def register_receptionist(app, db, now, log, settings):
 
     @app.get('/api/receptionist/threads/<thread_id>')
     def receptionist_thread_route(thread_id):
-        if session.get('client_id') and not session.get('owner'):
+        if not session.get('owner'):
             return jsonify(error=_t('rx.e_owner', g.get('locale', 'en'))), 403
         with db() as c:
             row = c.execute('SELECT * FROM receptionist_threads WHERE id=?', (thread_id,)).fetchone()

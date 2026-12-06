@@ -435,7 +435,12 @@ def register_billing(app, db, now, log):
         if not row:
             return jsonify(error=_t('pay.e_norect', locale_now())), 404
         p = dict(row)
-        if not session.get('owner') and session.get('client_id') != p['user_id']:
+        # Receipts belong to one buyer. A payment without a user_id (manual or
+        # legacy) is owner-only; an anonymous session has no client_id and must
+        # never match NULL.
+        client_id = session.get('client_id')
+        if not session.get('owner') and (
+                not client_id or not p.get('user_id') or p['user_id'] != client_id):
             return jsonify(error=_t('rx.e_owner', locale_now())), 403
         if p['status'] != 'paid':
             return jsonify(error=_t('pay.e_nopdf', locale_now())), 400
