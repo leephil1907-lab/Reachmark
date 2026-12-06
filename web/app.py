@@ -65,6 +65,7 @@ initialize_database(db)
 from web.services import discover_location, audit_website
 from web.portfolio import SAMPLES
 from web.public_pulse import public_pulse
+from web import google_places_reviews
 DEFAULTS={**profile_defaults(),'public_base_url':'','offer':'clear, mobile-friendly websites that make it easier for customers to learn about services and get in touch'}
 def settings():
     with db() as c: r=c.execute('SELECT data FROM settings WHERE id=1').fetchone()
@@ -267,7 +268,12 @@ def home():
         funnel_record(db, now, 'visit', {'path': '/'})
     except Exception:
         pass
-    return render_template('home.html',base=base,structured=structured,samples=SAMPLES,pulse=public_pulse(db,SAMPLES),seo=seo,google_verification=gsv,ga_id=ga_id,gt_id=gt_id,gtm_id=gtm_id)
+    pulse = public_pulse(db, SAMPLES)
+    google = google_places_reviews.public_data(db)
+    testimonials = google_places_reviews.wall(pulse['reviews'], google)
+    return render_template('home.html',base=base,structured=structured,samples=SAMPLES,pulse=pulse,
+                           testimonials=testimonials,google=google,seo=seo,google_verification=gsv,
+                           ga_id=ga_id,gt_id=gt_id,gtm_id=gtm_id)
 @app.route('/admin',methods=['GET','POST'])
 def admin():
     """The owner's admin console. It is reached only by typing /admin: nothing on
@@ -925,7 +931,10 @@ def reviews_page():
         'description': 'Published reviews from people Reachmark has worked with. Empty means none yet — we do not invent testimonials.',
         'canonical': (base + '/reviews') if base else None,
     }
-    return render_template('reviews.html', base=base, structured=structured, client_reviews=revs, pulse=public_pulse(db, SAMPLES), seo=seo)
+    google = google_places_reviews.public_data(db)
+    return render_template('reviews.html', base=base, structured=structured,
+                           client_reviews=google_places_reviews.site_only(revs, google),
+                           google=google, pulse=public_pulse(db, SAMPLES), seo=seo)
 
 
 # Apply all legacy SQLite column upgrades once every feature table exists.

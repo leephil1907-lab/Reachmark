@@ -585,7 +585,13 @@ body.rm-atelier .rm-desk h2{
 .rm-words-none{margin:0 0 16px;color:#b9c6ae;font:400 14px/1.7 var(--ed-display,Manrope,sans-serif)}
 .rm-quote{margin:0 0 16px;padding-left:13px;border-left:2px solid var(--rm-lime)}
 .rm-quote blockquote{margin:0 0 8px;color:#eef3e8;font:400 16.5px/1.55 'Instrument Serif',Georgia,serif;letter-spacing:.005em}
-.rm-quote figcaption{color:#9fb18f;font:700 10px/1.4 var(--ed-display,Manrope,sans-serif);letter-spacing:.07em;text-transform:uppercase}
+.rm-quote figcaption{
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:#9fb18f;
+  font:700 10px/1.4 var(--ed-display,Manrope,sans-serif);letter-spacing:.07em;text-transform:uppercase;
+}
+.rm-quote figcaption a{color:inherit!important;text-decoration:none!important;border-bottom:1px solid rgba(159,177,143,.3);padding-bottom:1px}
+.rm-quote figcaption a:hover{color:var(--rm-bone)!important;border-bottom-color:var(--rm-bone)}
+.rm-avatar{width:24px;height:24px;border-radius:50%;object-fit:cover;flex:none;border:1px solid rgba(255,255,255,.2)}
 .rm-words-count{margin:0 0 14px;color:#9fb18f;font:700 10.5px/1.4 var(--ed-display,Manrope,sans-serif);letter-spacing:.07em;text-transform:uppercase}
 .rm-words-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
 .rm-words-links a{
@@ -627,6 +633,114 @@ body.rm-atelier .rm-revstats>a{
   font:700 12px/1.3 var(--ed-display,Manrope,sans-serif)!important;
 }
 body.rm-atelier .rm-revstats>a:hover{background:#1a2319}
+
+/* Reviews page: real Google reviews, attributed and linked back to Google. */
+.google-reviews{
+  position:relative;overflow:hidden;isolation:isolate;
+  margin:0 0 28px;padding:clamp(22px,4vw,34px);border-radius:24px;
+  border:1px solid rgba(213,242,104,.3);color:var(--rm-bone);
+  background:
+    radial-gradient(120% 110% at 100% 0%,rgba(213,242,104,.16),transparent 58%),
+    linear-gradient(165deg,#182116,#0d130d);
+  box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 30px 60px -46px rgba(13,19,13,.8);
+}
+.google-reviews::after{
+  content:"";position:absolute;right:-18%;bottom:-48%;width:260px;aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle,rgba(213,242,104,.13),transparent 66%);pointer-events:none;z-index:-1;
+}
+.google-reviews-head{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.google-kicker{
+  display:flex;align-items:center;gap:8px;margin:0;color:var(--rm-lime);
+  font:700 10px/1.2 var(--ed-display,Manrope,sans-serif);letter-spacing:.12em;text-transform:uppercase;
+}
+.google-score{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:14px 0 0}
+.google-score b{font:400 clamp(40px,7vw,58px)/.95 'Instrument Serif',Georgia,serif;letter-spacing:-.03em;color:var(--rm-bone)}
+.google-score span{color:#b9c6ae;font:400 15px/1 'Instrument Serif',Georgia,serif}
+.google-score em{
+  margin-left:2px;padding:5px 9px;border-radius:999px;border:1px solid rgba(213,242,104,.3);
+  background:rgba(213,242,104,.1);color:var(--rm-lime);font:700 9.5px/1 var(--ed-display,Manrope,sans-serif);
+  letter-spacing:.08em;text-transform:uppercase;font-style:normal;
+}
+.google-score--count{margin-top:16px}
+.google-sub{max-width:54ch;margin:13px 0 0;color:#b9c6ae;font:400 13.5px/1.65 var(--ed-display,Manrope,sans-serif)}
+.google-all{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:11px 16px;
+  border-radius:999px;border:1px solid var(--rm-lime);background:var(--rm-lime);color:var(--rm-ink)!important;
+  text-decoration:none!important;white-space:nowrap;font:700 12px/1 var(--ed-display,Manrope,sans-serif);
+  transition:background .2s var(--rm-ease),border-color .2s var(--rm-ease);
+}
+.google-all:hover{background:var(--rm-lime-2);border-color:var(--rm-lime-2)}
+.google-review-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:26px}
+.google-review{
+  display:flex;flex-direction:column;gap:12px;padding:18px;border-radius:16px;
+  border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.045);
+}
+.google-review-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.google-stars{color:var(--rm-lime);font:400 13px/1 var(--ed-display,Manrope,sans-serif);letter-spacing:2px;white-space:nowrap}
+.google-review-tag{
+  color:#9fb18f;font:700 8.5px/1.2 var(--ed-display,Manrope,sans-serif);
+  letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;
+}
+.google-review p{margin:0;color:#eef3e8;font:400 16.5px/1.55 'Instrument Serif',Georgia,serif;white-space:pre-line}
+.google-review footer{
+  display:flex;flex-wrap:wrap;align-items:center;gap:7px 11px;margin-top:auto;padding-top:2px;
+  color:#9fb18f;font:700 9.5px/1.4 var(--ed-display,Manrope,sans-serif);
+  letter-spacing:.07em;text-transform:uppercase;
+}
+.google-author{display:inline-flex;align-items:center;gap:7px;text-transform:none;letter-spacing:0}
+.google-author b{color:#eef3e8;font:700 11px/1.3 var(--ed-display,Manrope,sans-serif)}
+.google-author a{color:#eef3e8!important;text-decoration:none!important;border-bottom:1px solid rgba(238,243,232,.28);padding-bottom:1px}
+.google-author a:hover{border-bottom-color:var(--rm-lime)}
+.google-avatar{
+  width:32px;height:32px;border-radius:50%;object-fit:cover;flex:none;
+  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);
+}
+.google-avatar--initial{
+  display:inline-grid;place-items:center;color:var(--rm-lime);
+  font:700 12px/1 var(--ed-display,Manrope,sans-serif);
+}
+.google-review footer time{color:#9fb18f}
+.google-review-link{
+  color:var(--rm-lime)!important;text-decoration:none!important;
+  border-bottom:1px solid rgba(213,242,104,.38);padding-bottom:1px;
+}
+.google-review-link:hover{border-bottom-color:var(--rm-lime)}
+.google-policy{
+  margin:18px 0 0;color:#9fb18f;font:400 11.5px/1.55 var(--ed-display,Manrope,sans-serif);
+  letter-spacing:normal;
+}
+.google-policy a{color:#c8d3bd;text-decoration:underline;text-underline-offset:2px}
+.google-policy a:hover{color:var(--rm-bone)}
+.google-powered{
+  margin:10px 0 0;color:#fff;
+  font:400 12px/1.4 Roboto,var(--ed-display,Manrope,sans-serif);
+  letter-spacing:normal;text-transform:none;white-space:nowrap;
+}
+.google-powered a{color:#fff!important;text-decoration:none!important}
+.google-powered a:hover{color:var(--rm-bone)!important;text-decoration:underline!important;text-underline-offset:2px}
+.site-reviews-head{margin:30px 0 12px}
+.site-reviews-head h2{margin:0 0 5px;color:var(--rm-ink);font:400 clamp(26px,4vw,34px)/1.1 'Instrument Serif',Georgia,serif;letter-spacing:-.02em}
+.site-reviews-head p{margin:0;color:#68745e;font:400 13.5px/1.6 var(--ed-display,Manrope,sans-serif)}
+
+/* Home: Google source label inside the dark "Client words" card. */
+.rm-quote-src{
+  display:inline-flex;align-items:center;gap:6px;margin:0 0 8px;color:var(--rm-lime);
+  font:700 8.5px/1.2 var(--ed-display,Manrope,sans-serif);letter-spacing:.1em;text-transform:uppercase;
+}
+.rm-quote-link{
+  display:inline-block;margin-top:2px;color:#b9c6ae!important;text-decoration:none!important;
+  border-bottom:1px solid rgba(185,198,174,.35);padding-bottom:1px;
+  font:700 9px/1.4 var(--ed-display,Manrope,sans-serif);letter-spacing:.07em;text-transform:uppercase;
+}
+.rm-quote-link:hover{color:var(--rm-bone)!important;border-bottom-color:var(--rm-bone)}
+.rm-words-powered{
+  margin:12px 0 0;color:#fff;
+  font:400 12px/1.4 Roboto,var(--ed-display,Manrope,sans-serif);
+  letter-spacing:normal;text-transform:none;
+}
+.rm-words-powered a{color:#fff!important;text-decoration:none!important}
+.rm-words-powered a:hover{color:var(--rm-bone)!important;text-decoration:underline!important;text-underline-offset:2px}
+
 /* ---------- Dark theme ---------- */
 html[data-theme="dark"] body.rm-atelier{background:#0d120c;color:#eef3e8}
 html[data-theme="dark"] body.rm-atelier .pub-head{background:rgba(10,14,9,.72)!important;border-bottom-color:rgba(255,255,255,.06)!important}
@@ -705,6 +819,18 @@ html[data-theme="dark"] body.rm-atelier .rm-revstats{background:linear-gradient(
 html[data-theme="dark"] body.rm-atelier .rm-revstats>div{border-right-color:rgba(255,255,255,.1)}
 html[data-theme="dark"] body.rm-atelier .rm-revstats b{color:#eef3e8}
 html[data-theme="dark"] body.rm-atelier .rm-revstats span{color:#9fb18f}
+html[data-theme="dark"] body.rm-atelier .site-reviews-head h2{color:#eef3e8}
+html[data-theme="dark"] body.rm-atelier .site-reviews-head p{color:#9fb18f}
+html[data-theme="dark"] body.rm-atelier .client-review-card{background:#171f14;border-color:rgba(255,255,255,.1)}
+html[data-theme="dark"] body.rm-atelier .client-review-card p{color:#eef3e8}
+html[data-theme="dark"] body.rm-atelier .client-review-card .meta{color:#9fb18f}
+html[data-theme="dark"] body.rm-atelier .review-form{background:#171f14;border-color:rgba(255,255,255,.1)}
+html[data-theme="dark"] body.rm-atelier .review-form h2{color:#eef3e8}
+html[data-theme="dark"] body.rm-atelier .review-form p,
+html[data-theme="dark"] body.rm-atelier .review-form label{color:#c8d3bd}
+html[data-theme="dark"] body.rm-atelier .review-form input,
+html[data-theme="dark"] body.rm-atelier .review-form textarea{background:#0d120c;border-color:rgba(255,255,255,.16);color:#eef3e8}
+html[data-theme="dark"] body.rm-atelier .rev-empty{background:rgba(213,242,104,.09);color:#dce8cd}
 
 /* ---------- Small screens ---------- */
 @media(max-width:1080px){
@@ -738,6 +864,11 @@ html[data-theme="dark"] body.rm-atelier .rm-revstats span{color:#9fb18f}
   body.rm-atelier .rm-log-item{grid-template-columns:1fr;gap:10px;padding:16px 0}
   body.rm-atelier .rm-log-link{grid-column:1}
   body.rm-atelier .rm-words{padding:20px}
+  .google-reviews{padding:20px;border-radius:20px}
+  .google-review-grid{grid-template-columns:1fr;gap:10px}
+  .google-review{padding:16px}
+  .google-all{width:100%}
+  .google-score b{font-size:42px}
   body.rm-atelier .rm-revstats{grid-template-columns:1fr}
   body.rm-atelier .rm-revstats>div{border-right:0;border-bottom:1px solid var(--rm-line)}
   body.rm-atelier .rm-revstats>a{min-height:46px}

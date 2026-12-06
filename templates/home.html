@@ -342,25 +342,34 @@
     <aside class="rm-words" aria-labelledby="rm-words-h">
       <div class="rm-words-head">
         <h3 id="rm-words-h">{{ t('home.words_h') }}</h3>
-        {% if pulse.rating %}<span class="rm-rating"><b>{{ pulse.rating }}</b> / 5</span>{% endif %}
+        {% set headline_rating = google.rating if google is defined and google.rating else pulse.rating %}
+        {% if headline_rating %}<span class="rm-rating"><b>{{ '%.1f'|format(headline_rating) }}</b> / 5</span>{% endif %}
       </div>
-      {% if pulse.reviews %}
+      {% if testimonials is defined and testimonials %}
       <div class="rm-quote-list">
-        {% for r in pulse.reviews[:2] %}
-        <figure class="rm-quote">
-          <blockquote>“{{ r.text }}”</blockquote>
-          <figcaption><b>{{ r.name }}</b>{% if r.business %} · {{ r.business }}{% endif %}</figcaption>
+        {% for r in testimonials[:2] %}
+        <figure class="rm-quote{% if r.source == 'google' %} rm-quote--google{% endif %}">
+          {% if r.source == 'google' %}<span class="rm-quote-src">{{ t('rev.google_h') }}</span>{% endif %}
+          {% if r.text %}<blockquote>“{{ r.text }}”</blockquote>{% endif %}
+          <figcaption>
+            {% if r.avatar %}<img class="rm-avatar" src="{{ r.avatar }}" alt="" width="24" height="24" loading="lazy" decoding="async" referrerpolicy="no-referrer">{% endif %}
+            {% if r.author_url %}<a href="{{ r.author_url }}" target="_blank" rel="noopener noreferrer"><b>{{ r.name }}</b></a>{% else %}<b>{{ r.name }}</b>{% endif %}
+            {% if r.business %} · {{ r.business }}{% endif %}{% if r.relative %} · {{ r.relative }}{% endif %}
+          </figcaption>
+          {% if r.source == 'google' and r.url %}<a class="rm-quote-link" href="{{ r.url }}" target="_blank" rel="noopener noreferrer">{{ t('rev.google_view') }} <span aria-hidden="true">↗</span></a>{% endif %}
         </figure>
         {% endfor %}
       </div>
+      {% if google is defined and google.count %}<p class="rm-words-count">{{ t('rev.google_count', n=google.count) }}</p>{% endif %}
       {% if pulse.published %}<p class="rm-words-count">{{ t('home.words_rating', n=pulse.published) }}</p>{% endif %}
       {% else %}
       <p class="rm-words-none">{{ t('home.words_none') }}</p>
       {% endif %}
       <div class="rm-words-links">
-        <a href="https://share.google/Nt8yNTpGW2DX4ExQH" target="_blank" rel="noopener noreferrer">{{ t('home.words_read') }} <span aria-hidden="true">↗</span></a>
+        <a href="{{ google.maps_url if google is defined and google.maps_url else 'https://share.google/Nt8yNTpGW2DX4ExQH' }}" target="_blank" rel="noopener noreferrer">{{ t('home.words_read') }} <span aria-hidden="true">↗</span></a>
         <a href="/reviews">{{ t('home.words_how') }}{{ icon('arrow-right', 14) }}</a>
       </div>
+      {% if google is defined and google.reviews %}<p class="rm-words-powered"><a href="{{ google.maps_url or 'https://share.google/Nt8yNTpGW2DX4ExQH' }}" target="_blank" rel="noopener noreferrer" translate="no">Google Maps</a></p>{% endif %}
     </aside>
   </section>
 
