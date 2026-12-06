@@ -137,4 +137,69 @@
       if (typeof window.setLocale === 'function') window.setLocale(locale.value);
     });
   }
+  /* Studio clock. The server renders the first value so the strip is complete
+     without JS; this only keeps it current. */
+  var clockEl = document.querySelector('[data-rm-clock]');
+  if (clockEl) {
+    try {
+      var clockFmt = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Africa/Lagos', hour: '2-digit', minute: '2-digit', hour12: false
+      });
+      var paintClock = function () { clockEl.textContent = clockFmt.format(new Date()); };
+      paintClock();
+      setInterval(paintClock, 30000);
+    } catch (e) { /* leave the server-rendered time */ }
+  }
+
+  /* Relative "latest" labels, in the visitor's locale. */
+  var agoEls = document.querySelectorAll('time[data-rm-ago]');
+  if (agoEls.length) {
+    var lang = document.documentElement.lang || 'en';
+    var paintAgo = function () {
+      Array.prototype.forEach.call(agoEls, function (el) {
+        var then = new Date(el.getAttribute('datetime') || '');
+        if (isNaN(then.getTime())) return;
+        var diff = (then.getTime() - Date.now()) / 1000;
+        var abs = Math.abs(diff);
+        var unit = 'second';
+        var size = 1;
+        if (abs >= 2592000) { unit = 'month'; size = 2592000; }
+        else if (abs >= 86400) { unit = 'day'; size = 86400; }
+        else if (abs >= 3600) { unit = 'hour'; size = 3600; }
+        else if (abs >= 60) { unit = 'minute'; size = 60; }
+        try {
+          var rtf = new Intl.RelativeTimeFormat(lang, { numeric: 'auto' });
+          el.textContent = rtf.format(Math.round(diff / size), unit);
+        } catch (e) { /* keep the server-rendered date */ }
+      });
+    };
+    paintAgo();
+    setInterval(paintAgo, 60000);
+  }
+
+  /* "Workspace online" is checked against the same liveness endpoint the
+     platform uses. No invented uptime numbers. */
+  var health = document.querySelector('[data-rm-health]');
+  if (health && window.fetch) {
+    fetch('/healthz', { cache: 'no-store', credentials: 'same-origin' })
+      .then(function (response) {
+        if (!response.ok) throw new Error('health');
+        return response.json();
+      })
+      .then(function (payload) {
+        if (payload && payload.status === 'ok') {
+          health.setAttribute('data-state', 'online');
+          var label = health.querySelector('[data-rm-health-text]');
+          if (label) label.textContent = health.getAttribute('data-online') || label.textContent;
+        } else {
+          throw new Error('health');
+        }
+      })
+      .catch(function () {
+        health.setAttribute('data-state', 'offline');
+        var label = health.querySelector('[data-rm-health-text]');
+        if (label) label.textContent = health.getAttribute('data-offline') || label.textContent;
+      });
+  }
+
 })();

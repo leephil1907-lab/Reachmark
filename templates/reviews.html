@@ -40,8 +40,8 @@
 .google-review-actions a:focus-visible{outline:3px solid #718b36;outline-offset:3px}
 @media(max-width:480px){.google-review-actions{display:grid;grid-template-columns:1fr}.google-review-actions a{width:auto}}
 </style>
-{% include '_theme_head.html' %}</head>
-<body class="x-site">
+{% include '_theme_head.html' %}<link rel="stylesheet" href="/static/atelier.css?v=1"></head>
+<body class="x-site rm-atelier">
 {% include 'header-public.html' %}
 <main>
   <section class="x-hero">
@@ -50,6 +50,14 @@
     <p class="x-lead">{{ t('rev.sub') }}</p>
   </section>
   <div class="rev-wrap">
+    {% if pulse %}
+    <section class="rm-revstats" aria-label="{{ t('home.pulse_aria') }}">
+      <div><b>{{ pulse.library.reviews }}</b><span>{{ t('home.pulse_library') }}</span></div>
+      {% if pulse.checks %}<div><b>{{ pulse.checks }}</b><span>{{ t('home.pulse_checks') }}</span></div>{% endif %}
+      {% if pulse.published %}<div><b>{{ pulse.published }}</b><span>{{ t('home.pulse_published') }}</span></div>{% endif %}
+      <a href="https://share.google/Nt8yNTpGW2DX4ExQH" target="_blank" rel="noopener noreferrer">{{ t('home.words_read') }} <span aria-hidden="true">↗</span></a>
+    </section>
+    {% endif %}
     <section class="google-review-panel" aria-labelledby="google-review-heading">
       <h2 id="google-review-heading">Find Reachmark Digital on Google</h2>
       <p>Already worked with us? Read our public Google Business Profile reviews, or share your own honest experience. Reviews are hosted by Google.</p>
