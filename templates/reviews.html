@@ -58,6 +58,43 @@
       <a href="https://share.google/Nt8yNTpGW2DX4ExQH" target="_blank" rel="noopener noreferrer">{{ t('home.words_read') }} <span aria-hidden="true">↗</span></a>
     </section>
     {% endif %}
+    {% if google is defined and google.reviews %}
+    <section class="google-reviews" aria-labelledby="google-reviews-h">
+      <div class="google-reviews-head">
+        <div>
+          <p class="google-kicker">{{ t('rev.google_h') }}</p>
+          {% if google.rating %}
+          <p class="google-score"><b>{{ '%.1f'|format(google.rating) }}</b><span>/ 5</span>{% if google.count %}<em>{{ t('rev.google_count', n=google.count) }}</em>{% endif %}</p>
+          {% elif google.count %}
+          <p class="google-score google-score--count"><em>{{ t('rev.google_count', n=google.count) }}</em></p>
+          {% endif %}
+          <p class="google-sub">{{ t('rev.google_sub') }}</p>
+        </div>
+        <a class="google-all" href="{{ google.maps_url or 'https://share.google/Nt8yNTpGW2DX4ExQH' }}" target="_blank" rel="noopener noreferrer">{{ t('rev.google_all') }} <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="google-review-grid">
+        {% for r in google.reviews %}
+        <article class="google-review">
+          <div class="google-review-top">
+            <span class="google-stars" role="img" aria-label="{{ r.rating }} / 5">{{ '★' * r.rating }}{{ '☆' * (5 - r.rating) }}</span>
+            <span class="google-review-tag" translate="no">Google</span>
+          </div>
+          {% if r.text %}<p>{{ r.text }}</p>{% endif %}
+          <footer>
+            <span class="google-author">
+              {% if r.avatar %}<img class="google-avatar" src="{{ r.avatar }}" alt="" width="32" height="32" loading="lazy" decoding="async" referrerpolicy="no-referrer">{% else %}<span class="google-avatar google-avatar--initial" aria-hidden="true">{{ r.author[:1] }}</span>{% endif %}
+              {% if r.author_url %}<a href="{{ r.author_url }}" target="_blank" rel="noopener noreferrer"><b>{{ r.author }}</b></a>{% else %}<b>{{ r.author }}</b>{% endif %}
+            </span>
+            {% if r.relative %}<time datetime="{{ r.published_at }}" title="{{ r.published_at[:10] }}">{{ r.relative }}</time>{% endif %}
+            {% if r.url %}<a class="google-review-link" href="{{ r.url }}" target="_blank" rel="noopener noreferrer">{{ t('rev.google_view') }} <span aria-hidden="true">↗</span></a>{% endif %}
+          </footer>
+        </article>
+        {% endfor %}
+      </div>
+      <p class="google-policy">{{ t('rev.google_policy') }} <a href="https://support.google.com/contributionpolicy/answer/7422880" target="_blank" rel="noopener noreferrer">{{ t('rev.google_policy_link') }}</a></p>
+      <p class="google-powered"><a href="{{ google.maps_url or 'https://share.google/Nt8yNTpGW2DX4ExQH' }}" target="_blank" rel="noopener noreferrer" translate="no">Google Maps</a></p>
+    </section>
+    {% else %}
     <section class="google-review-panel" aria-labelledby="google-review-heading">
       <h2 id="google-review-heading">Find Reachmark Digital on Google</h2>
       <p>Already worked with us? Read our public Google Business Profile reviews, or share your own honest experience. Reviews are hosted by Google.</p>
@@ -66,15 +103,24 @@
         <a href="https://g.page/r/CXusIeRomK7WEBM/review" target="_blank" rel="noopener noreferrer">Leave a Google review <span aria-hidden="true">↗</span></a>
       </div>
     </section>
-    <div id="client-review-list" class="rev-list">
-      {% for r in client_reviews or [] %}
-      <article class="client-review-card">
-        <div class="stars">{{ '★' * (r.rating|int) }}{{ '☆' * (5 - (r.rating|int)) }}</div>
-        <p>{{ r.text }}</p>
-        <div class="meta"><strong>{{ r.name }}</strong>{% if r.business %} · {{ r.business }}{% endif %}{% if r.created %} · {{ r.created[:10] }}{% endif %}</div>
-      </article>
-      {% endfor %}
-    </div>
+    {% endif %}
+    <section class="site-reviews" aria-labelledby="site-reviews-h">
+      <div class="site-reviews-head">
+        <h2 id="site-reviews-h">{{ t('rev.site_h') }}</h2>
+        <p>{{ t('rev.site_sub') }}</p>
+      </div>
+      <div id="client-review-list" class="rev-list">
+        {% for r in client_reviews or [] %}
+        <article class="client-review-card">
+          <div class="stars">{{ '★' * (r.rating|int) }}{{ '☆' * (5 - (r.rating|int)) }}</div>
+          <p>{{ r.text }}</p>
+          <div class="meta"><strong>{{ r.name }}</strong>{% if r.business %} · {{ r.business }}{% endif %}{% if r.created %} · {{ r.created[:10] }}{% endif %}</div>
+        </article>
+        {% else %}
+        <p class="rev-empty" id="rev-empty">{{ t('rev.site_none') }}</p>
+        {% endfor %}
+      </div>
+    </section>
     <form id="review-form" class="review-form" novalidate>
       <h2>{{ t('rev.form_h') }}</h2>
       <p>{{ t('rev.form_p') }}</p>

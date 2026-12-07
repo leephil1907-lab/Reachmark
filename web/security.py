@@ -35,7 +35,7 @@ _CSP_SOURCES = {
     'style-src': ["'self'", "'unsafe-inline'", 'https://embed.tawk.to', 'https://*.tawk.to'],
     'img-src': ["'self'", 'data:', 'https://tile.openstreetmap.org', 'https://tile.openstreetmap.de',
                 'https://*.basemaps.cartocdn.com', *_MAPS, 'https://*.googleapis.com', 'https://*.ggpht.com',
-                *_GOOGLE_ADS, *_GOOGLE_TAGS, *_TAWK],
+                'https://*.googleusercontent.com', *_GOOGLE_ADS, *_GOOGLE_TAGS, *_TAWK],
     'font-src': ["'self'", 'https://*.tawk.to'],
     'connect-src': ["'self'", *_GOOGLE_ADS, *_GOOGLE_TAGS, *_TAWK, 'wss://*.tawk.to',
                     'https://maps.googleapis.com', 'https://places.googleapis.com'],
