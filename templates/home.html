@@ -47,6 +47,22 @@
             <a class="x-btn ghost" href="/sample-report">{{ icon('file-text', 18) }}<span>{{ t('home.cta_report') }}</span></a>
             {% endif %}
           </p>
+          <div class="hx-proof">
+            {% if google is defined and google.rating and google.count %}
+            <a class="hx-google" href="{{ google.maps_url or 'https://share.google/Nt8yNTpGW2DX4ExQH' }}" target="_blank" rel="noopener noreferrer">
+              <span class="hx-google-score">{{ '%.1f'|format(google.rating) }}<small>/5</small></span>
+              <span class="hx-google-meta"><b>{{ t('home.hx_google') }}</b><small>{{ t('rev.google_count', n=google.count) }}</small></span>
+              <span class="hx-google-go" aria-hidden="true">↗</span>
+            </a>
+            {% elif pulse.checks %}
+            <span class="hx-google hx-google--plain">{{ t('home.hx_checks', n=pulse.checks) }}</span>
+            {% else %}
+            <a class="hx-google hx-google--plain" href="https://share.google/Nt8yNTpGW2DX4ExQH" target="_blank" rel="noopener noreferrer">{{ t('home.hx_google_link') }} <span aria-hidden="true">↗</span></a>
+            {% endif %}
+            {% if not client_logged_in %}
+            <a class="hx-no-site" href="/enquire?plan=build">{{ t('home.hx_no_site') }} <span aria-hidden="true">→</span></a>
+            {% endif %}
+          </div>
           <ul class="hx-trust">
             <li>{{ icon('globe', 16) }}{{ t('home.hx_t1') }}</li>
             <li>{{ icon('shield-check', 16) }}{{ t('home.hx_t2') }}</li>
@@ -217,6 +233,39 @@
     <p class="rm-preview-disclaimer">{{ icon('info', 15) }} Sample businesses show the report experience. Live reports are generated from the public listing and website checks available for the business you select.</p>
   </section>
 
+  <!-- 2b. What the report finds — example result cards, never client results -->
+  <section class="x-outcomes" aria-labelledby="x-outcomes-h">
+    <div class="x-outcomes-head">
+      <p class="ed-k">{{ t('home.outcome_k') }}</p>
+      <h2 id="x-outcomes-h">{{ t('home.outcome_h') }}</h2>
+      <p>{{ t('home.outcome_p') }}</p>
+    </div>
+    <div class="x-outcomes-grid">
+      <article>
+        <span class="x-outcome-tag">{{ t('home.outcome_example') }}</span>
+        <span class="x-outcome-label">{{ t('home.hx_score') }}</span>
+        <b>78<small>/100</small></b>
+        <h3>{{ t('home.report_p1h') }}</h3>
+        <p>{{ t('home.report_p1') }}</p>
+      </article>
+      <article>
+        <span class="x-outcome-tag">{{ t('home.outcome_example') }}</span>
+        <span class="x-outcome-label">{{ t('home.hx_f3') }}</span>
+        <b>4.8<small>s</small></b>
+        <h3>{{ t('home.outcome_slow_h') }}</h3>
+        <p>{{ t('home.outcome_slow_p') }}</p>
+      </article>
+      <article>
+        <span class="x-outcome-tag">{{ t('home.outcome_example') }}</span>
+        <span class="x-outcome-label">{{ t('home.hx_f2') }}</span>
+        <b>{{ t('home.hx_f2v') }}</b>
+        <h3>{{ t('home.outcome_call_h') }}</h3>
+        <p>{{ t('home.outcome_call_p') }}</p>
+      </article>
+    </div>
+    <p class="x-outcomes-note">{{ t('home.outcome_note') }} <a href="/sample-report">{{ t('home.outcome_cta') }} {{ icon('arrow-right', 14) }}</a></p>
+  </section>
+
   <!-- 3. Try it: live URL check -->
   <section class="x-try" id="try-url">
     <p class="ed-k"><span class="ed-n">02 /</span> {{ t('foot.check') }}</p>
@@ -348,8 +397,11 @@
       {% if testimonials is defined and testimonials %}
       <div class="rm-quote-list">
         {% for r in testimonials[:2] %}
-        <figure class="rm-quote{% if r.source == 'google' %} rm-quote--google{% endif %}">
-          {% if r.source == 'google' %}<span class="rm-quote-src">{{ t('rev.google_h') }}</span>{% endif %}
+        <figure class="rm-quote rm-quote-card{% if r.source == 'google' %} rm-quote--google{% endif %}">
+          <div class="rm-quote-top">
+            <span class="rm-quote-src">{% if r.source == 'google' %}{{ t('rev.google_h') }}{% else %}{{ t('home.words_source_site') }}{% endif %}</span>
+            {% if r.rating %}<span class="rm-quote-rating" aria-label="{{ t('home.words_rating_label', n=r.rating) }}"><span aria-hidden="true">{% for _ in range(r.rating|int) %}★{% endfor %}</span> <b>{{ r.rating }}/5</b></span>{% endif %}
+          </div>
           {% if r.text %}<blockquote>“{{ r.text }}”</blockquote>{% endif %}
           <figcaption>
             {% if r.avatar %}<img class="rm-avatar" src="{{ r.avatar }}" alt="" width="24" height="24" loading="lazy" decoding="async" referrerpolicy="no-referrer">{% endif %}
@@ -365,6 +417,7 @@
       {% else %}
       <p class="rm-words-none">{{ t('home.words_none') }}</p>
       {% endif %}
+      <p class="rm-words-note">{{ t('home.words_note') }}</p>
       <div class="rm-words-links">
         <a href="{{ google.maps_url if google is defined and google.maps_url else 'https://share.google/Nt8yNTpGW2DX4ExQH' }}" target="_blank" rel="noopener noreferrer">{{ t('home.words_read') }} <span aria-hidden="true">↗</span></a>
         <a href="/reviews">{{ t('home.words_how') }}{{ icon('arrow-right', 14) }}</a>
@@ -382,10 +435,11 @@
     </div>
     <div class="x-plans-grid">
       <article data-motion="fade-up">{{ icon('sparkles', 20, 'x-plan-ic') }}<small>{{ t('home.plan_free_l') }}</small><b>{{ t('home.plan_free_v') }}</b><p>{{ t('home.price_free') }}</p><a href="/review">{{ t('home.price_free_cta') }}</a></article>
-      <article data-motion="fade-up" data-delay="90">{{ icon('file-text', 20, 'x-plan-ic') }}<small>{{ t('home.plan_scope_l') }}</small><b>{{ t('home.plan_scope_v') }}</b><p>{{ t('home.price_st') }}</p><a href="/enquire">{{ t('home.price_st_cta') }}</a></article>
-      <article class="on" data-motion="fade-up" data-delay="180">{{ icon('layout', 20, 'x-plan-ic') }}<small>{{ t('home.plan_build_l') }}</small><b>{{ t('home.plan_build_v') }}</b><p>{{ t('home.price_pro') }}</p><a href="/enquire">{{ t('home.price_pro_cta') }}</a></article>
+      <article class="on" data-motion="fade-up" data-delay="90">{{ icon('file-text', 20, 'x-plan-ic') }}<small>{{ t('home.plan_audit_l') }}</small><b>{{ t('home.plan_audit_v') }}</b><p>{{ t('home.price_audit') }}</p><a href="/enquire?plan=audit">{{ t('home.price_audit_cta') }}</a></article>
+      <article data-motion="fade-up" data-delay="180">{{ icon('layout', 20, 'x-plan-ic') }}<small>{{ t('home.plan_build_l') }}</small><b>{{ t('home.plan_build_v') }}</b><p>{{ t('home.price_pro') }}</p><a href="/enquire?plan=build">{{ t('home.price_pro_cta') }}</a></article>
     </div>
-    <p class="x-plans-note"><a href="/review">{{ t('home.price_all') }}</a></p>
+    <p class="x-plans-outreach">{{ t('home.price_outreach') }} <a href="/enquire?plan=outreach">{{ t('home.price_outreach_cta') }}</a></p>
+    <p class="x-plans-note"><a href="/review">{{ t('home.price_all') }}</a> · {{ t('home.price_terms') }}</p>
   </section>
 
   <!-- 10. Founder -->
