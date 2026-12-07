@@ -3145,5 +3145,6 @@
   "home.outcome_cta": "Ouvrir le rapport d'exemple",
   "home.words_source_site": "Via Reachmark",
   "home.words_rating_label": "{n} sur 5",
-  "home.words_note": "Les avis sont affichés tels qu'écrits. Nous ne publions aucun résultat chiffré sans l'accord du client."
+  "home.words_note": "Les avis sont affichés tels qu'écrits. Nous ne publions aucun résultat chiffré sans l'accord du client.",
+  "home.hx_checks_one": "1 vérification de site offerte"
 }
