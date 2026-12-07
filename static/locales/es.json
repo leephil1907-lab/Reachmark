@@ -3145,5 +3145,6 @@
   "home.outcome_cta": "Abrir el informe de ejemplo",
   "home.words_source_site": "Vía Reachmark",
   "home.words_rating_label": "{n} de 5",
-  "home.words_note": "Las reseñas se muestran tal como se escribieron. Nunca publicamos una métrica de resultado sin la aprobación del cliente."
+  "home.words_note": "Las reseñas se muestran tal como se escribieron. Nunca publicamos una métrica de resultado sin la aprobación del cliente.",
+  "home.hx_checks_one": "1 comprobación de sitio gratuita"
 }

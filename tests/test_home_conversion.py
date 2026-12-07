@@ -63,6 +63,19 @@ class HomeConversionTests(unittest.TestCase):
         self.assertIn('Read our Google reviews', page)
         self.assertNotIn('hx-google-score', page)
 
+    def test_single_check_is_singular_and_keeps_the_google_link(self):
+        pulse = {
+            'library': {'reviews': 10, 'sectors': 10},
+            'checks': 1, 'reports': 0, 'published': 0, 'rating': None,
+            'latest': None, 'events': [], 'reviews': [], 'clock': '12:00',
+        }
+        with patch.object(google_places_reviews, 'public_data', return_value=EMPTY), \
+                patch.object(module, 'public_pulse', return_value=pulse):
+            page = self.client.get('/').get_data(as_text=True)
+        self.assertIn('1 free site check run', page)
+        self.assertIn('Read our Google reviews', page)
+        self.assertNotIn('1 free site checks run', page)
+
     def test_second_cta_catches_the_no_website_segment(self):
         page = self.page(EMPTY)
         self.assertIn('I don&#39;t have a website yet', page)

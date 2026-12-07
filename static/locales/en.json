@@ -3145,5 +3145,6 @@
   "home.outcome_cta": "Open the sample report",
   "home.words_source_site": "Via Reachmark",
   "home.words_rating_label": "{n} out of 5",
-  "home.words_note": "Reviews are shown as written. We never publish a result metric without the client's approval."
+  "home.words_note": "Reviews are shown as written. We never publish a result metric without the client's approval.",
+  "home.hx_checks_one": "1 free site check run"
 }

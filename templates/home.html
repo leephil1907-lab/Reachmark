@@ -54,9 +54,8 @@
               <span class="hx-google-meta"><b>{{ t('home.hx_google') }}</b><small>{{ t('rev.google_count', n=google.count) }}</small></span>
               <span class="hx-google-go" aria-hidden="true">↗</span>
             </a>
-            {% elif pulse.checks %}
-            <span class="hx-google hx-google--plain">{{ t('home.hx_checks', n=pulse.checks) }}</span>
             {% else %}
+            {% if pulse.checks %}<span class="hx-check">{% if pulse.checks == 1 %}{{ t('home.hx_checks_one') }}{% else %}{{ t('home.hx_checks', n=pulse.checks) }}{% endif %}</span>{% endif %}
             <a class="hx-google hx-google--plain" href="https://share.google/Nt8yNTpGW2DX4ExQH" target="_blank" rel="noopener noreferrer">{{ t('home.hx_google_link') }} <span aria-hidden="true">↗</span></a>
             {% endif %}
             {% if not client_logged_in %}
