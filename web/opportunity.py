@@ -930,7 +930,17 @@ def register_opportunity(app, db, now, log):
             funnel_record(db, now, 'sample_viewed')
         except Exception:
             pass
-        return render_template('opportunity-report.html', report=report, lead=lead, asset=asset, sample=True)
+        structured = {
+            '@context': 'https://schema.org',
+            '@type': 'CreativeWork',
+            'name': 'Sample Digital Opportunity Report — Reachmark',
+            'description': 'An illustrative example of website observations, supporting evidence and practical recommendations. Not a live business audit.',
+            'url': 'https://reachmarkdigital.xyz/sample-report',
+            'image': 'https://reachmarkdigital.xyz/static/social-card-v2.png',
+            'isPartOf': {'@type': 'WebSite', 'name': 'Reachmark', 'url': 'https://reachmarkdigital.xyz/'},
+            'creator': {'@type': 'Organization', 'name': 'Reachmark', 'url': 'https://reachmarkdigital.xyz/'},
+        }
+        return render_template('opportunity-report.html', report=report, lead=lead, asset=asset, sample=True, structured=structured)
 
     @app.get('/o/<token>')
     def opportunity_public(token):

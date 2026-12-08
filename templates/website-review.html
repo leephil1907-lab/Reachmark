@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{{ seo.title }}</title>
+{% include '_analytics.html' %}
 <meta name="description" content="{{ seo.description }}">
 {% if seo.keywords %}<meta name="keywords" content="{{ seo.keywords }}">{% endif %}
 <meta name="robots" content="index,follow">
@@ -238,6 +239,7 @@
           var cr=await fetch('/api/public/review/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
           var cj=await cr.json().catch(function(){return {};});
           if(!cr.ok){btn.disabled=false;btn.textContent='Email me the review';cap.insertAdjacentHTML('beforeend','<p class="rv-capture-error">'+esc(cj.error||'That did not save. Try again.')+'</p>');return;}
+          if(typeof window.gtag==='function')window.gtag('event','generate_lead',{lead_source:'website_review'});
           cap.innerHTML='<div class="rv-saved"><b>Saved.</b><p>Your review is at <a href="'+esc(cj.report_url)+'">'+esc(cj.report_url)+'</a> — keep it or forward it. We will follow up from '+esc('{{ support_email }}')+' within two working days.</p></div>';
         }catch(err){
           btn.disabled=false;btn.textContent='Email me the review';

@@ -20,19 +20,28 @@ def _clean(name):
     return (os.getenv(name) or '').strip()
 
 
+def disabled():
+    """True when this deployment must not load GA4, Google tags or GTM.
+
+    Staging and preview hosts set ``ANALYTICS_DISABLED=1`` so test traffic never
+    lands in the production property.
+    """
+    return _clean('ANALYTICS_DISABLED').lower() in ('1', 'true', 'yes', 'on')
+
+
 def ga_id():
     """GA4 measurement ID (``G-...``)."""
-    return _clean('GOOGLE_ANALYTICS_ID') or DEFAULT_GA4_ID
+    return '' if disabled() else (_clean('GOOGLE_ANALYTICS_ID') or DEFAULT_GA4_ID)
 
 
 def gt_id():
     """Google tag ID (``GT-...``) loaded alongside GA4."""
-    return _clean('GOOGLE_TAG_ID') or DEFAULT_GT_ID
+    return '' if disabled() else (_clean('GOOGLE_TAG_ID') or DEFAULT_GT_ID)
 
 
 def gtm_id():
     """Tag Manager container. Empty unless an operator configures one."""
-    return _clean('GOOGLE_TAG_MANAGER_ID')
+    return '' if disabled() else _clean('GOOGLE_TAG_MANAGER_ID')
 
 
 def site_verification():

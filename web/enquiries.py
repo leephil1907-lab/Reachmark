@@ -27,7 +27,7 @@ def register_enquiries(app, db, now, log):
             'description': 'Explore 10 premium Figma-inspired website concepts — café, wellness, homes, clinic, law, boutique, fintech, crypto, Web3, SaaS invoice — each with a live 3D preview. Find your direction and enquire.',
             'keywords': 'website samples, Figma templates, Reachmark portfolio, 3D previews, clinic, law, boutique, fintech',
             'canonical': (base + '/showcase') if base else None,
-            'og_image': (base + '/static/social-card.png') if base else '/static/social-card.png',
+            'og_image': (base + '/static/social-card-v2.png') if base else '/static/social-card-v2.png',
             'noindex': False,
         }
         gsv = os.getenv('GOOGLE_SITE_VERIFICATION','ClnMo7q76egyEoNRIagLZrMmf8G18w1zYFjTxS3QzQg').strip() or 'ClnMo7q76egyEoNRIagLZrMmf8G18w1zYFjTxS3QzQg'
@@ -46,7 +46,7 @@ def register_enquiries(app, db, now, log):
         except: base = request.url_root.rstrip('/')
         seo = {
             'title': f"{sample['name']} — {sample['category']} Website Sample | Reachmark",
-            'description': sample['description'] + f" {sample['category']} design concept by Reachmark — Figma {sample['figma']}. Enquire about a similar website.",
+            'description': sample['description'] + f" A {sample['category']} design concept by Reachmark. Enquire about a similar website.",
             'keywords': f"{sample['name']}, {sample['category']}, Reachmark, {sample['figma']}, website sample",
             'canonical': (base + f"/showcase/{slug}") if base else None,
             'og_image': (base + f"/static/samples/{slug}-preview.jpg") if base else f"/static/samples/{slug}-preview.jpg",
@@ -70,7 +70,7 @@ def register_enquiries(app, db, now, log):
             'description': 'Tell Reachmark about your business and the website you need. Choose a sample direction or describe your idea — we reply with a tailored estimate. No commitment.',
             'keywords': 'enquire Reachmark, website estimate, start project, contact studio',
             'canonical': (base + '/enquire') if base else None,
-            'og_image': (base + '/static/social-card.png') if base else '/static/social-card.png',
+            'og_image': (base + '/static/social-card-v2.png') if base else '/static/social-card-v2.png',
             'noindex': False,
         }
         gsv = os.getenv('GOOGLE_SITE_VERIFICATION','ClnMo7q76egyEoNRIagLZrMmf8G18w1zYFjTxS3QzQg').strip() or 'ClnMo7q76egyEoNRIagLZrMmf8G18w1zYFjTxS3QzQg'

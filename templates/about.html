@@ -10,6 +10,8 @@
 {% if seo is defined and seo.keywords %}<meta name="keywords" content="{{ seo.keywords }}">{% endif %}
 <meta name="robots" content="{{ 'noindex,follow' if seo is defined and seo.noindex else 'index,follow' }}">
 {% if seo is defined and seo.canonical %}<link rel="canonical" href="{{ seo.canonical }}">{% endif %}
+<meta property="og:type" content="website"><meta property="og:site_name" content="Reachmark"><meta property="og:title" content="{{ seo.title if seo is defined and seo.title else 'About · Reachmark' }}"><meta property="og:description" content="{{ seo.description if seo is defined and seo.description else '' }}">{% if seo is defined and seo.canonical %}<meta property="og:url" content="{{ seo.canonical }}">{% endif %}{% if seo is defined and seo.og_image %}<meta property="og:image" content="{{ seo.og_image }}">{% endif %}
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{{ seo.title if seo is defined and seo.title else 'About · Reachmark' }}"><meta name="twitter:description" content="{{ seo.description if seo is defined and seo.description else '' }}">{% if seo is defined and seo.og_image %}<meta name="twitter:image" content="{{ seo.og_image }}">{% endif %}
 <meta name="theme-color" content="#20251f">
 <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/static/apple-touch-icon-180.png" sizes="180x180">

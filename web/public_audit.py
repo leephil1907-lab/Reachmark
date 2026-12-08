@@ -282,7 +282,8 @@ def register_public_audit(app, db, now, log):
 
     @app.get('/sourcing')
     def sourcing_page():
-        base = (os.getenv('PUBLIC_BASE_URL') or '').rstrip('/')
+        from web.public_url import resolve_public_base_url
+        base = resolve_public_base_url().rstrip('/')
         seo = {
             'title': 'Where listings come from · Reachmark',
             'description': 'Reachmark finds businesses from OpenStreetMap. Overpass limits, measured page checks, and what stays unknown.',
@@ -292,7 +293,8 @@ def register_public_audit(app, db, now, log):
 
     @app.get('/sending')
     def sending_page():
-        base = (os.getenv('PUBLIC_BASE_URL') or '').rstrip('/')
+        from web.public_url import resolve_public_base_url
+        base = resolve_public_base_url().rstrip('/')
         seo = {
             'title': 'How email is sent · Reachmark',
             'description': 'Every Reachmark email needs your approval, an unsubscribe link, and a suppression check. Nothing sends on its own.',

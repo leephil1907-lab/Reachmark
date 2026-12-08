@@ -44,10 +44,10 @@ if you use Cloudflare.
    - HTML tag on `/`: `zVYthfXOcAda_Sxphe3f8dYmVrRZ66cogYgTHWeaq7c`
    - HTML file at `/googled647aceebb4093df.html`
 3. Submit `https://reachmarkdigital.xyz/sitemap.xml` **after** `PUBLIC_BASE_URL` is
-   the owned domain — not while the sitemap still lists `railway.app`
+   the owned domain — not while the sitemap still lists a host you do not own
 
-Analytics (`G-CPSB1EDNFE`) and GTM (`GTM-M3SJZ8S7`) fire on the new host with
-no extra change.
+GA4 (`G-3T3SXLG2XT`) and the Google tag (`GT-KVHJTVJ2`) fire on the new host with
+no extra change. There is no GTM container.
 
 ## Email
 

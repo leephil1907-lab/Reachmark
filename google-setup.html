@@ -88,16 +88,17 @@
   <tr><th>Account timezone</th><td>Africa/Lagos (WAT)</td></tr>
   <tr><th>Currency</th><td>NGN if you bill in naira in Nigeria; USD only if that is how you actually pay Google.</td></tr>
   <tr><th>Website</th><td><code>https://reachmarkdigital.xyz</code></td></tr>
-  <tr><th>Final URLs to use</th><td>Home <code>/</code> · Pricing <code>/pricing</code> · Enquire <code>/enquire</code> · Signup <code>/signup</code></td></tr>
-  <tr><th>Already on the site</th><td>GA4 <code>G-CPSB1EDNFE</code> · Google tag <code>GT-M6XWG99J</code> · GTM <code>GTM-M3SJZ8S7</code></td></tr>
-  <tr><th>Conversions to create</th><td>1) Enquire form submit on /enquire · 2) Create account on /signup · Do not invent a “purchase” conversion until a real paid checkout fires.</td></tr>
+  <tr><th>Final URLs to use</th><td>Home <code>/</code> · Review <code>/review</code> · Pricing <code>/pricing</code> · Enquire <code>/enquire</code> · Need <code>/need</code> · Signup <code>/signup</code></td></tr>
+  <tr><th>Already on the site</th><td>GA4 <code>G-3T3SXLG2XT</code> · Google tag <code>GT-KVHJTVJ2</code> · no GTM container</td></tr>
+  <tr><th>Staging switch</th><td><code>ANALYTICS_DISABLED=1</code> omits GA4, the Google tag and GTM on preview hosts.</td></tr>
+  <tr><th>Key events already sent</th><td><code>generate_lead</code> (enquiry, website review save, /need) · <code>sign_up</code> (/signup) · <code>begin_checkout</code> (/pricing). Import <code>generate_lead</code> and <code>sign_up</code> as Ads conversions. Do not invent a “purchase” conversion until a real paid checkout is confirmed server-side.</td></tr>
   <tr><th>Campaign to start</th><td>Search only. One city, one offer. Example: “website for [niche] in Lagos” → /enquire. Do not turn on Performance Max until conversion tracking is real.</td></tr>
   <tr><th>Budget</th><td><span class="blank">You set this. Do not paste a number you have not decided.</span></td></tr>
 </table>
 </div>
 <ol>
   <li>Link Google Ads ↔ GA4 (Admin → Product links).</li>
-  <li>In GTM or GA4, mark enquire and signup as conversions, then import them into Ads.</li>
+  <li>In GA4 Admin → Events, mark <code>generate_lead</code> and <code>sign_up</code> as key events, then import them into Ads. No GTM container is required.</li>
   <li>Wait for the domain to be verified in Search Console before spending.</li>
   <li>Ad copy must match the site: diagnosis first, you approve every send, no fake 4.8/5 social proof.</li>
 </ol>
@@ -112,12 +113,13 @@
   <tr><th>Search Console file</th><td><code>https://reachmarkdigital.xyz/googled647aceebb4093df.html</code></td></tr>
   <tr><th>HTML tag already on homepage</th><td><code>zVYthfXOcAda_Sxphe3f8dYmVrRZ66cogYgTHWeaq7c</code></td></tr>
   <tr><th>AdSense meta the app injects</th><td><code>&lt;meta name="google-adsense-account" content="ca-pub-5678865896620902"&gt;</code></td></tr>
-  <tr><th>Display slot</th><td>Only if you create a real ad unit and set Railway <code>ADSENSE_DISPLAY_SLOT</code>. Leave blank for Auto ads only — empty boxes are not rendered.</td></tr>
+  <tr><th>Staging switch</th><td><code>ADSENSE_DISABLED=1</code> removes the loader, account meta and every ad unit. Use it on preview hosts.</td></tr>
+  <tr><th>Display slot</th><td>The display slot is fixed in the app configuration (<code>6774661404</code>); there is no <code>ADSENSE_DISPLAY_SLOT</code> switch. Leave Auto ads off until the account is approved — empty boxes are not rendered.</td></tr>
 </table>
 </div>
 <ol>
   <li>Add site reachmarkdigital.xyz in AdSense → Sites.</li>
-  <li>Confirm ads.txt returns the line above (after Railway has the latest deploy).</li>
+  <li>Confirm ads.txt returns the line above (after Render has the latest deploy).</li>
   <li>Verify the site (Search Console ownership is enough once Google can see the tag or HTML file).</li>
   <li>Turn on Auto ads only after approval. Do not place ads over the enquiry form or login.</li>
   <li>Nigeria payments: complete AdSense payments with the same legal identity you use for tax. That legal name is not stored in this repo.</li>
@@ -129,8 +131,8 @@
   <tr><th>Authorized JavaScript origin</th><td><code>https://reachmarkdigital.xyz</code></td></tr>
   <tr><th>Client sign-in callback</th><td><code>https://reachmarkdigital.xyz/api/auth/oauth/google/callback</code></td></tr>
   <tr><th>Business Profile callback</th><td><code>https://reachmarkdigital.xyz/api/google-business/oauth/callback</code></td></tr>
-  <tr><th>Maps key (Railway)</th><td><code>GOOGLE_MAPS_API_KEY</code> — not stored in Git. Restrict in Cloud Console to HTTP referrers <code>https://reachmarkdigital.xyz/*</code> and APIs: Maps JavaScript API, Places API.</td></tr>
-  <tr><th>WhatsApp icon</th><td>Railway <code>WHATSAPP_URL</code> = <code>https://wa.me/YOURNUMBER</code> (digits with country code, no +). The site shows only the icon.</td></tr>
+  <tr><th>Maps key (Render)</th><td><code>GOOGLE_MAPS_API_KEY</code> — not stored in Git. Restrict in Cloud Console to HTTP referrers <code>https://reachmarkdigital.xyz/*</code> and APIs: Maps JavaScript API, Places API.</td></tr>
+  <tr><th>WhatsApp icon</th><td>Render <code>WHATSAPP_URL</code> = <code>https://wa.me/YOURNUMBER</code> (digits with country code, no +). The site shows only the icon.</td></tr>
 </table>
 </div>
 

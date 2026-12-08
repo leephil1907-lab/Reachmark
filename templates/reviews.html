@@ -3,10 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>{{ seo.title if seo is defined and seo.title else 'Reviews · Reachmark' }}</title>
+<title>{{ seo.title if seo is defined and seo.title else 'Client reviews — Reachmark' }}</title>
+{% include '_analytics.html' %}
 <meta name="description" content="{{ seo.description if seo is defined and seo.description else 'Published reviews from people Reachmark has worked with. Empty means none yet — we do not invent testimonials.' }}">
 <meta name="robots" content="index,follow">
 {% if seo is defined and seo.canonical %}<link rel="canonical" href="{{ seo.canonical }}">{% endif %}
+<meta property="og:type" content="website"><meta property="og:site_name" content="Reachmark"><meta property="og:title" content="{{ seo.title if seo is defined and seo.title else 'Client reviews — Reachmark' }}"><meta property="og:description" content="{{ seo.description if seo is defined and seo.description else '' }}">{% if seo is defined and seo.canonical %}<meta property="og:url" content="{{ seo.canonical }}">{% endif %}{% if seo is defined and seo.og_image %}<meta property="og:image" content="{{ seo.og_image }}">{% endif %}
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{{ seo.title if seo is defined and seo.title else 'Client reviews — Reachmark' }}"><meta name="twitter:description" content="{{ seo.description if seo is defined and seo.description else '' }}">{% if seo is defined and seo.og_image %}<meta name="twitter:image" content="{{ seo.og_image }}">{% endif %}
+{% if structured is defined and structured %}<script type="application/ld+json">{{ structured|tojson }}</script>{% endif %}
 <meta name="theme-color" content="#20251f">
 <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/static/fonts.css">

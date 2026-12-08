@@ -43,11 +43,11 @@ Your premium site is **untouched** — `templates/about.html` (Founder story + p
 
 ## Tests
 - `python -m unittest -q` — 87 OK (unchanged).
-- Integration (isolated DB): signup→verify→login→forgot→reset→export→deploy-check→snapshots→rollback→outbox→templates→verify-config→close→home still shows Founder + G-CPSB1EDNFE.
+- Integration (isolated DB): signup→verify→login→forgot→reset→export→deploy-check→snapshots→rollback→outbox→templates→verify-config→close→home still shows Founder + the current GA4 tag.
 - Responsive audit: 0 issues.
 
 ## What wasn’t touched
-- `templates/about.html` — Founder (grid, avatar R, Global, signature) + Pricing (3 tiers) + hero + premium.css + tawk config + SEO (ClnMo7..., G-CPSB1EDNFE, GT-M6XWG99J, GTM-M3SJZ8S7, sitemap 12) — all byte-identical.
+- `templates/about.html` — Founder (grid, avatar R, Global, signature) + Pricing (3 tiers) + hero + premium.css + tawk config + SEO (verification tag, GA4 + Google tag, sitemap 12) — all byte-identical.
 - No demo leads, no invented metrics, no MCP, no SmartSup, real OSM+CSV, real SMTP.
 
 ## Next (optional, not required now)

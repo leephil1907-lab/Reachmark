@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{{ t('need.title') }}</title>
+{% include '_analytics.html' %}
+<meta name="description" content="{{ t('need.lede') }}">
+<link rel="canonical" href="https://reachmarkdigital.xyz/need"><meta property="og:type" content="website"><meta property="og:site_name" content="Reachmark"><meta property="og:title" content="{{ t('need.title') }}"><meta property="og:description" content="{{ t('need.lede') }}"><meta property="og:url" content="https://reachmarkdigital.xyz/need"><meta property="og:image" content="https://reachmarkdigital.xyz/static/social-card-v2.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{{ t('need.title') }}"><meta name="twitter:description" content="{{ t('need.lede') }}"><meta name="twitter:image" content="https://reachmarkdigital.xyz/static/social-card-v2.png">
 <meta name="robots" content="index,follow">
 <meta name="theme-color" content="#fbfbfb">
 <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
@@ -46,6 +49,7 @@ document.getElementById('need-form').addEventListener('submit', async (e) => {
     const r = await fetch('/api/need', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
     const j = await r.json();
     if (!r.ok) throw new Error(j.error || T_('need.err', {{ t('need.err')|tojson }}));
+    if (typeof window.gtag === 'function') window.gtag('event', 'generate_lead', {lead_source: 'need'});
     location.href = j.url;
   } catch (err) {
     msg.textContent = err.message;

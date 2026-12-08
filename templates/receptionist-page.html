@@ -9,8 +9,9 @@
 <meta name="robots" content="{{ 'noindex,follow' if seo is defined and seo.noindex else 'index,follow' }}">
 {% if google_verification is defined and google_verification %}<meta name="google-site-verification" content="{{ google_verification }}">{% endif %}
 {% if seo is defined and seo.canonical %}<link rel="canonical" href="{{ seo.canonical }}">{% endif %}
-<meta property="og:type" content="website"><meta property="og:title" content="{{ seo.title if seo is defined else 'Front desk — Reachmark' }}">
-<meta property="og:description" content="{{ seo.description if seo is defined else '' }}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Reachmark"><meta property="og:title" content="{{ seo.title if seo is defined else 'Front desk — Reachmark' }}">
+<meta property="og:description" content="{{ seo.description if seo is defined else '' }}">{% if seo is defined and seo.canonical %}<meta property="og:url" content="{{ seo.canonical }}">{% endif %}{% if seo is defined and seo.og_image %}<meta property="og:image" content="{{ seo.og_image }}">{% endif %}
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{{ seo.title if seo is defined else 'Front desk — Reachmark' }}"><meta name="twitter:description" content="{{ seo.description if seo is defined else '' }}">{% if seo is defined and seo.og_image %}<meta name="twitter:image" content="{{ seo.og_image }}">{% endif %}
 <meta name="theme-color" content="#20251f"><link rel="manifest" href="/static/manifest.webmanifest"><link rel="icon" href="/static/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/static/fonts.css">
 <link rel="stylesheet" href="/static/dropdown.css">
@@ -19,7 +20,7 @@
 <link rel="stylesheet" href="/static/xdesign.css">
 <link rel="stylesheet" href="/static/receptionist-page.css">
 <script src="/static/i18n.js"></script>
-<script type="application/ld+json">{{ structured|tojson if structured is defined else {} | tojson }}</script>
+{% if structured is defined and structured %}<script type="application/ld+json">{{ structured|tojson }}</script>{% endif %}
 {% include '_theme_head.html' %}</head>
 <body class="x-site rx-page">
 {% if gtm_id is defined and gtm_id %}<noscript><iframe src="https://www.googletagmanager.com/ns.html?id={{ gtm_id }}" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>{% endif %}

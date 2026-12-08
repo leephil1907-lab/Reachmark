@@ -4,9 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{{ seo.title if seo is defined and seo.title else 'Where listings come from · Reachmark' }}</title>
+{% include '_analytics.html' %}
 <meta name="description" content="{{ seo.description if seo is defined and seo.description else 'Reachmark finds businesses from OpenStreetMap. Limits, measured facts, and what stays unknown.' }}">
 <meta name="robots" content="index,follow">
 {% if seo is defined and seo.canonical %}<link rel="canonical" href="{{ seo.canonical }}">{% endif %}
+<meta property="og:type" content="website"><meta property="og:site_name" content="Reachmark"><meta property="og:title" content="{{ seo.title if seo is defined and seo.title else 'Where listings come from · Reachmark' }}"><meta property="og:description" content="{{ seo.description if seo is defined and seo.description else '' }}">{% if seo is defined and seo.canonical %}<meta property="og:url" content="{{ seo.canonical }}">{% endif %}<meta property="og:image" content="https://reachmarkdigital.xyz/static/social-card-v2.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{{ seo.title if seo is defined and seo.title else 'Where listings come from · Reachmark' }}"><meta name="twitter:description" content="{{ seo.description if seo is defined and seo.description else '' }}"><meta name="twitter:image" content="https://reachmarkdigital.xyz/static/social-card-v2.png">
 <meta name="theme-color" content="#20251f">
 <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/static/fonts.css"><link rel="stylesheet" href="/static/header.css"><link rel="stylesheet" href="/static/xdesign.css">

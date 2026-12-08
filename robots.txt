@@ -9,7 +9,6 @@ Allow: /about
 Allow: /review
 Allow: /reviews
 Allow: /receptionist
-Disallow: /preview/
 Disallow: /.env
 Disallow: /.git/
 Disallow: /backups/

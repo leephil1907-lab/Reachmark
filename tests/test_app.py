@@ -262,8 +262,11 @@ class ProspectTests(unittest.TestCase):
         self.assertIn(b'logo-inverse.svg',home.data)
         self.assertIn(b'logo-on-dark',home.data)
         self.assertEqual(self.client.get('/healthz').status_code,200)
-        self.assertIn(b'/preview/',self.client.get('/robots.txt').data)
-        self.assertIn(b'/about',self.client.get('/robots.txt').data)
+        robots = self.client.get('/robots.txt').data
+        self.assertNotIn(b'Disallow: /preview/', robots)
+        self.assertEqual(self.client.get('/preview/example').headers.get('X-Robots-Tag'),
+                         'noindex, nofollow, noarchive, nosnippet')
+        self.assertIn(b'/about', robots)
         self.assertIsNone(self.client.get('/').headers.get('X-Robots-Tag'))
         self.assertEqual(self.client.get('/workspace').headers['X-Robots-Tag'],'noindex, nofollow, noarchive, nosnippet')
         self.assertEqual(self.client.get('/dashboard').headers['X-Robots-Tag'],'noindex, nofollow, noarchive, nosnippet')

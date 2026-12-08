@@ -1,4 +1,4 @@
-<!doctype html><html lang="{{ locale }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Create account · Reachmark</title><meta name="csrf-token" content="{{ csrf_token() }}"><link rel="stylesheet" href="/static/fonts.css"><style nonce="{{ csp_nonce }}">
+<!doctype html><html lang="{{ locale }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Create account · Reachmark</title>{% include '_analytics.html' %}<meta name="csrf-token" content="{{ csrf_token() }}"><link rel="stylesheet" href="/static/fonts.css"><style nonce="{{ csp_nonce }}">
 *{box-sizing:border-box}html,body{margin:0;padding:0;width:100%;max-width:100vw;overflow-x:hidden}
 body{min-height:100vh;font-family:Manrope,Arial,sans-serif;background:#20251f;color:#f3f6f1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 16px;-webkit-font-smoothing:antialiased}
 #rm-progress{position:fixed;top:0;left:0;height:2px;width:0;background:#d5f268;z-index:200;pointer-events:none;transition:width .45s cubic-bezier(.22,1,.36,1),opacity .4s ease}
@@ -95,6 +95,7 @@ form.onsubmit=async e=>{
     let r=await fetch('/api/auth/signup',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':csrfToken},body:JSON.stringify({name,email,password:pw})});
     let j=await r.json();
     if(!r.ok) throw new Error(j.error||T_('au.js_nocreate','nocreate'));
+    if(typeof window.gtag==='function')window.gtag('event','sign_up',{method:'email'});
     if(j.needs_verification){document.getElementById('verify-hint').style.display='block'; msg.textContent=T_('au.js_vfirst','vfirst'); msg.style.display='block'; msg.style.background='#eef6d1'; msg.style.color='#2d4a0a'; msg.style.border='1px solid #d8e9b8'; setTimeout(()=>location.href=j.onboard||'/onboard',1400); return}
     location.href=j.onboard||'/onboard';
   }catch(err){msg.textContent=err.message;msg.style.display='block';btn.disabled=false;btn.textContent=T_('au.s_create','create');}

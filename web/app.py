@@ -206,7 +206,8 @@ def headers(r):
     r.headers['Referrer-Policy'] = 'strict-origin-when-cross-origin'
     return r
 
-ADSENSE_CLIENT = os.getenv('ADSENSE_CLIENT', 'ca-pub-5678865896620902').strip()
+ADSENSE_DISABLED = os.getenv('ADSENSE_DISABLED', '').strip().lower() in ('1', 'true', 'yes', 'on')
+ADSENSE_CLIENT = '' if ADSENSE_DISABLED else os.getenv('ADSENSE_CLIENT', 'ca-pub-5678865896620902').strip()
 ADSENSE_PATHS = {'/about', '/showcase', '/enquire', '/receptionist', '/pricing', '/reviews', '/workspace', '/admin',
                  '/privacy', '/terms', '/disclosure', '/app'}
 # Sample detail pages, unsubscribe confirmations and prospect website mockups (/preview/<token>).
@@ -336,6 +337,8 @@ def healthz():
 
 @app.route('/ads.txt')
 def ads_txt():
+    if not ADSENSE_CLIENT:
+        return Response('', status=404, mimetype='text/plain')
     seller = ADSENSE_CLIENT[3:] if ADSENSE_CLIENT.startswith('ca-') else ADSENSE_CLIENT
     return Response('google.com, %s, DIRECT, f08c47fec0942fa0\n' % seller, mimetype='text/plain')
 @app.route('/about')
@@ -430,11 +433,11 @@ def robots():
 @app.route('/sitemap.xml')
 def sitemap():
     from xml.sax.saxutils import escape
-    from datetime import datetime, timezone
     base=settings()['public_base_url'].rstrip('/') or request.url_root.rstrip('/')
-    now = datetime.now(timezone.utc).date().isoformat()
-    # Core public pages + all 10 showcase samples — every indexable route for Google
-    paths = ['/','/review','/about','/showcase','/enquire','/receptionist','/reviews','/pricing','/need','/sourcing','/sending','/sample-report','/privacy','/terms','/disclosure'] + [f'/showcase/{s["slug"]}' for s in SAMPLES]
+    # Core public pages + all 10 showcase samples — every indexable route for Google.
+    # No lastmod: this deployment has no per-page modification date, and stamping
+    # every request as "changed now" teaches crawlers to distrust the sitemap.
+    paths = ['/','/review','/about','/showcase','/enquire','/receptionist','/reviews','/pricing','/need','/sourcing','/sending','/sample-report','/privacy','/terms','/disclosure','/app'] + [f'/showcase/{s["slug"]}' for s in SAMPLES]
     urls = []
     for path in paths:
         loc = escape(base+path)
@@ -445,15 +448,17 @@ def sitemap():
         elif path == '/review': pri, freq = '0.9', 'weekly'
         elif path == '/enquire': pri, freq = '0.7', 'monthly'
         else: pri, freq = '0.8', 'weekly'
-        urls.append(f'<url><loc>{loc}</loc><lastmod>{now}</lastmod><changefreq>{freq}</changefreq><priority>{pri}</priority></url>')
+        urls.append(f'<url><loc>{loc}</loc><changefreq>{freq}</changefreq><priority>{pri}</priority></url>')
     body = '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(urls) + '</urlset>'
     return Response(body, mimetype='application/xml', headers={'Cache-Control':'public, max-age=3600'})
 
 @app.route('/<filename>')
 def google_verify_file_generic(filename):
     # Google Search Console HTML-file verification at the site root.
-    # Body must be exactly: google-site-verification: <filename>
-    if re.fullmatch(r'google[a-z0-9]+\.html', filename):
+    # Only the two files actually issued by Google answer: a catch-all would
+    # turn every google*.html URL into a 200 soft-404 for crawlers.
+    verify_files = {'googled647aceebb4093df.html', 'googlee75a778b14224ae6.html'}
+    if filename in verify_files:
         return Response('google-site-verification: ' + filename, mimetype='text/html')
     abort(404)
 @app.route('/api/state')
@@ -927,9 +932,10 @@ def reviews_page():
     with db() as c:
         revs=[dict(r) for r in c.execute('SELECT * FROM client_reviews WHERE approved=1 ORDER BY created DESC LIMIT 50')]
     seo = {
-        'title': 'Reviews · Reachmark',
+        'title': 'Client reviews — Reachmark',
         'description': 'Published reviews from people Reachmark has worked with. Empty means none yet — we do not invent testimonials.',
         'canonical': (base + '/reviews') if base else None,
+        'og_image': (base + '/static/social-card-v2.png') if base else '/static/social-card-v2.png',
     }
     google = google_places_reviews.public_data(db)
     return render_template('reviews.html', base=base, structured=structured,

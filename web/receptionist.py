@@ -536,7 +536,7 @@ def register_receptionist(app, db, now, log, settings):
                             'and answers from published facts only — never a guessed price or date.'),
             'keywords': 'Reachmark front desk, website chat, Reachmark',
             'canonical': (base + '/receptionist') if base else None,
-            'og_image': (base + '/static/social-card.png') if base else '/static/social-card.png',
+            'og_image': (base + '/static/social-card-v2.png') if base else '/static/social-card-v2.png',
             'noindex': False,
         }
         gsv = os.getenv('GOOGLE_SITE_VERIFICATION', 'ClnMo7q76egyEoNRIagLZrMmf8G18w1zYFjTxS3QzQg').strip() or 'ClnMo7q76egyEoNRIagLZrMmf8G18w1zYFjTxS3QzQg'
