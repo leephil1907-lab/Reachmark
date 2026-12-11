@@ -14,18 +14,24 @@ def static_path(name):
 class MailBrandTests(CrewBase):
     def test_logo_asset_exists_and_is_png(self):
         with open(static_path('logo-primary.png'), 'rb') as f:
-            self.assertEqual(f.read(8), b'\x89PNG\r\n\x1a\n')
+            self.assertEqual(f.read(8), b'\x89PNG\r
+\x1a
+')
 
     def test_branded_html_has_logo_cta_and_footer(self):
         from web.accounts import branded_html
         with module.app.test_request_context('/'):
-            html = branded_html('Hello Title', 'Line1\nLine2', cta_url='https://x.test/go',
+            html = branded_html('Hello Title', 'Line1
+Line2', cta_url='https://x.test/go',
                                 cta_label='Go now', base_url='https://x.test')
         self.assertIn('https://x.test/static/logo-primary.png', html)
         self.assertIn('Go now', html)
         self.assertIn('https://x.test/go', html)
         self.assertIn('Hello Title', html)
-        self.assertIn('Reachmark', html)\n        self.assertIn('role="presentation"', html)\n        self.assertIn('overflow-wrap:anywhere', html)\n        self.assertIn('width="600"', html)
+        self.assertIn('Reachmark', html)
+        self.assertIn('role="presentation"', html)
+        self.assertIn('overflow-wrap:anywhere', html)
+        self.assertIn('width="600"', html)
 
     def test_base_url_prefers_env_then_settings(self):
         from web.accounts import get_base_url
@@ -52,4 +58,6 @@ class MailBrandTests(CrewBase):
         parts = {p.get_content_type(): p.get_content() for p in sent.walk() if not p.is_multipart()}
         self.assertIn('text/plain', parts)
         self.assertIn('text/html', parts)
-        self.assertIn('/static/logo-primary.png', parts['text/html'])\n        self.assertIn('role="presentation"', parts['text/html'])\n        self.assertIn('overflow-wrap:anywhere', parts['text/html'])
+        self.assertIn('/static/logo-primary.png', parts['text/html'])
+        self.assertIn('role="presentation"', parts['text/html'])
+        self.assertIn('overflow-wrap:anywhere', parts['text/html'])
