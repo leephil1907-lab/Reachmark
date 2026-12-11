@@ -66,7 +66,7 @@ def branded_html(title, text_body, cta_url=None, cta_label=None, base_url=None):
     from web.public_url import BRAND_PUBLIC_URL
     base = (base_url or BRAND_PUBLIC_URL).rstrip('/')
     host = html_lib.escape(base.replace('https://', '').replace('http://', ''))
-    safe = html_lib.escape(str(text_body)).replace('\\n', '<br>')
+    safe = html_lib.escape(str(text_body)).replace(chr(10), '<br>')
     title = html_lib.escape(str(title))
     foot = html_lib.escape(_t('au.m_foot', locale_now(), email=support_email()))
     cta = ''
