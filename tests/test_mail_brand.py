@@ -14,15 +14,12 @@ def static_path(name):
 class MailBrandTests(CrewBase):
     def test_logo_asset_exists_and_is_png(self):
         with open(static_path('logo-primary.png'), 'rb') as f:
-            self.assertEqual(f.read(8), b'\x89PNG\r
-\x1a
-')
+            self.assertEqual(f.read(8), b'\x89PNG\r\n\x1a\n')
 
     def test_branded_html_has_logo_cta_and_footer(self):
         from web.accounts import branded_html
         with module.app.test_request_context('/'):
-            html = branded_html('Hello Title', 'Line1
-Line2', cta_url='https://x.test/go',
+            html = branded_html('Hello Title', 'Line1\nLine2', cta_url='https://x.test/go',
                                 cta_label='Go now', base_url='https://x.test')
         self.assertIn('https://x.test/static/logo-primary.png', html)
         self.assertIn('Go now', html)
