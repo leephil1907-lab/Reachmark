@@ -25,7 +25,7 @@ class MailBrandTests(CrewBase):
         self.assertIn('Go now', html)
         self.assertIn('https://x.test/go', html)
         self.assertIn('Hello Title', html)
-        self.assertIn('Reachmark', html)\n        self.assertIn('role=\"presentation\"', html)\n        self.assertIn('overflow-wrap:anywhere', html)\n        self.assertIn('width=\"600\"', html)
+        self.assertIn('Reachmark', html)\n        self.assertIn('role="presentation"', html)\n        self.assertIn('overflow-wrap:anywhere', html)\n        self.assertIn('width="600"', html)
 
     def test_base_url_prefers_env_then_settings(self):
         from web.accounts import get_base_url
@@ -52,4 +52,4 @@ class MailBrandTests(CrewBase):
         parts = {p.get_content_type(): p.get_content() for p in sent.walk() if not p.is_multipart()}
         self.assertIn('text/plain', parts)
         self.assertIn('text/html', parts)
-        self.assertIn('/static/logo-primary.png', parts['text/html'])\n        self.assertIn('role=\"presentation\"', parts['text/html'])\n        self.assertIn('overflow-wrap:anywhere', parts['text/html'])
+        self.assertIn('/static/logo-primary.png', parts['text/html'])\n        self.assertIn('role="presentation"', parts['text/html'])\n        self.assertIn('overflow-wrap:anywhere', parts['text/html'])
