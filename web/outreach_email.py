@@ -128,68 +128,98 @@ def _text_body(lead, link, site, settings, audit, locale):
 
 
 def _button(url, label, primary=False):
-    bg = '#0f1a0a' if primary else '#ffffff'
-    fg = '#d5f268' if primary else '#0f1a0a'
-    border = '#0f1a0a' if primary else '#d2d8c7'
-    return (f'<a href="{html.escape(url, quote=True)}" style="display:inline-block;'
-            f'background:{bg};color:{fg};border:1px solid {border};padding:13px 20px;'
-            f'border-radius:10px;text-decoration:none;font-weight:700;font-size:14px;'
-            f'font-family:Manrope,Arial,sans-serif;margin:0 8px 10px 0">{html.escape(label)}</a>')
+    """A full-width, stacked CTA that wraps safely in narrow email clients."""
+    bg = '#20251F' if primary else '#F5F5EF'
+    fg = '#D5F268' if primary else '#20251F'
+    border = '#20251F' if primary else '#D8DDCF'
+    return (
+        '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" '
+        'style="width:100%;max-width:340px;border-collapse:separate;margin:0 0 10px">'
+        '<tr><td align="center" bgcolor="' + bg + '" style="border:1px solid ' + border +
+        ';border-radius:9px">'
+        '<a href="' + html.escape(url, quote=True) + '" style="display:block;box-sizing:border-box;'
+        'width:100%;padding:13px 16px;font-family:Arial,Helvetica,sans-serif;font-size:14px;'
+        'line-height:20px;font-weight:700;text-align:center;text-decoration:none;color:' + fg +
+        ';white-space:normal;overflow-wrap:anywhere;word-break:normal">'
+        + html.escape(label) + '</a></td></tr></table>'
+    )
 
 
 def _html_body(lead, link, site, settings, audit, locale):
-    """The branded HTML e-mail: Reachmark logo, write-up, link, and the one question."""
+    """Reachmark proposal email using a responsive, table-based email layout."""
     base = _base(settings)
     token = link.get('token', '')
     w = _write_up(lead, site, audit, settings, locale)
     logo = f'{base}/static/logo-primary.png' if base else '/static/logo-primary.png'
-    host = base.replace('https://', '').replace('http://', '') or 'reachmark'
+    host = base.replace('https://', '').replace('http://', '') or 'reachmarkdigital.xyz'
     reply = (settings or {}).get('reply_email') or ''
 
     obs_html = ''
     if w['observations']:
         items = ''.join(
-            f'<li style="margin:0 0 6px">{html.escape(line)}</li>' for line in w['observations'])
-        obs_html = (f'<p style="margin:16px 0 6px;font-weight:700;color:#0f1a0a">'
-                    f'{html.escape(_t("oe.noticed", locale))}</p>'
-                    f'<ul style="margin:0 0 4px;padding-left:20px;color:#33402a">{items}</ul>')
+            '<tr><td valign="top" style="padding:0 8px 8px 0;color:#8CA650;font-size:16px;line-height:1.4">&#8226;</td>'
+            '<td style="padding:0 0 8px;color:#424A3D;font-size:14px;line-height:1.65">'
+            + html.escape(line) + '</td></tr>' for line in w['observations'])
+        obs_html = (
+            '<p style="margin:18px 0 8px;font-weight:700;color:#20251F;font-size:14px">'
+            + html.escape(_t('oe.noticed', locale)) + '</p>'
+            '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" '
+            'style="border-collapse:collapse">' + items + '</table>'
+        )
 
-    answers = ''.join(_button(answer_url(base, token, choice), _t('rv.' + choice, locale),
-                              primary=(choice == 'want')) for choice in CHOICES)
-    # Keep the unsubscribe fragment out of the f-string expression. A backslash
-    # inside an f-string expression is a SyntaxError before Python 3.12.
+    # Each action gets its own row and full-width table cell. This prevents answer
+    # buttons from sitting beside one another or colliding in narrow inbox panes.
+    answers = ''.join(
+        '<tr><td align="left" style="padding:0 0 8px">'
+        + _button(answer_url(base, token, choice), _t('rv.' + choice, locale),
+                  primary=(choice == 'want'))
+        + '</td></tr>' for choice in CHOICES
+    )
     unsub_html = ''
     if base and lead.get('token'):
-        unsub_html = ('<a href="' + html.escape(base + '/unsubscribe/' + (lead.get('token') or ''))
-                      + '" style="color:#6b7a5a">Unsubscribe</a><br>')
+        unsub_html = ('<a href="' + html.escape(base + '/unsubscribe/' + (lead.get('token') or ''), quote=True)
+                      + '" style="color:#69715F;text-decoration:underline">Unsubscribe</a><br>')
 
-    return f"""<!doctype html><html><body style="margin:0;background:#eef6d1;font-family:Manrope,Arial,sans-serif;color:#1a2315">
-<div style="max-width:600px;margin:0 auto;padding:28px">
-<div style="background:#ffffff;border:1px solid #e2e7d6;border-radius:16px;padding:30px">
-<div style="margin-bottom:20px"><img src="{logo}" alt="Reachmark" style="height:36px" onerror="this.style.display='none'"><div style="font-weight:800;letter-spacing:-0.5px;font-size:18px;color:#0f1a0a">Reachmark</div><div style="font-size:11px;letter-spacing:1.2px;color:#8c9c77">FIND POTENTIAL &middot; MAKE YOUR MARK</div></div>
-<p style="margin:0 0 12px;font-size:15px;color:#0f1a0a;font-weight:700">{html.escape(w['greeting'])}</p>
-<div style="line-height:1.7;color:#33402a;font-size:14px">
+    return f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="x-apple-disable-message-reformatting"><title>Reachmark</title></head>
+<body style="margin:0;padding:0;background:#F5F5EF;color:#20251F;font-family:Arial,Helvetica,sans-serif">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#F5F5EF" style="border-collapse:collapse">
+<tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:600px;border-collapse:separate">
+<tr><td bgcolor="#FFFFFF" style="padding:28px 26px;border:1px solid #E5E8DD;border-radius:16px">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"><tr><td style="padding:0 0 20px">
+<img src="{logo}" width="156" alt="Reachmark" style="display:block;width:156px;max-width:100%;height:auto;border:0;outline:none;text-decoration:none">
+</td></tr></table>
+<div style="height:1px;background:#E9EDE2;line-height:1px;font-size:1px">&nbsp;</div>
+<p style="margin:22px 0 12px;font-size:15px;line-height:1.5;color:#20251F;font-weight:700">{html.escape(w['greeting'])}</p>
+<div style="font-size:14px;line-height:1.75;color:#424A3D;overflow-wrap:anywhere">
 <p style="margin:0 0 12px">{html.escape(w['intro'])}</p>
 {obs_html}
 <p style="margin:16px 0 12px">{html.escape(w['concept'])}</p>
-<p style="margin:0 0 6px;font-weight:700;color:#0f1a0a">{html.escape(w['give'])}</p>
-<ul style="margin:0 0 4px;padding-left:20px;color:#33402a">{''.join(f'<li style="margin:0 0 6px">{html.escape(item)}</li>' for item in w['give_items'])}</ul>
+<p style="margin:0 0 8px;font-weight:700;color:#20251F">{html.escape(w['give'])}</p>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse:collapse">
+{''.join('<tr><td valign="top" style="padding:0 8px 7px 0;color:#8CA650;font-size:16px;line-height:1.4">&#8226;</td><td style="padding:0 0 7px;color:#424A3D;font-size:14px;line-height:1.65">' + html.escape(item) + '</td></tr>' for item in w['give_items'])}
+</table>
 </div>
-<p style="margin:20px 0 10px">{_button(site_url(base, token), _t('oe.see', locale), primary=True)}</p>
-<div style="margin-top:22px;padding-top:18px;border-top:1px solid #eef1e4">
-<p style="margin:0 0 12px;font-size:15px;font-weight:800;color:#0f1a0a">{html.escape(_t('oe.question', locale, n=w['name']))}</p>
-<p style="margin:0 0 14px;color:#33402a;font-size:13.5px">{html.escape(_t('oe.pick', locale))}</p>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse:collapse;margin:22px 0 8px">
+<tr><td align="left">{_button(site_url(base, token), _t('oe.see', locale), primary=True)}</td></tr>
+</table>
+<div style="margin-top:20px;padding-top:18px;border-top:1px solid #E9EDE2">
+<p style="margin:0 0 10px;font-size:15px;line-height:1.5;font-weight:800;color:#20251F">{html.escape(_t('oe.question', locale, n=w['name']))}</p>
+<p style="margin:0 0 14px;color:#424A3D;font-size:13px;line-height:1.6">{html.escape(_t('oe.pick', locale))}</p>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse:collapse">
 {answers}
+</table>
 </div>
-<div style="margin-top:22px;padding-top:16px;border-top:1px solid #eef1e4;font-size:12px;color:#8a9976;line-height:1.6">
-{html.escape(_t('oe.optout', locale))}<br>
-{unsub_html}
+<div style="margin-top:18px;padding-top:16px;border-top:1px solid #E9EDE2;font-size:12px;line-height:1.7;color:#69715F">
+{html.escape(_t('oe.optout', locale))}<br>{unsub_html}
 {html.escape(w['signature']).replace(chr(10), ' &middot; ')}{(' &middot; ' + html.escape(reply)) if reply else ''}
 </div>
-</div>
-<div style="text-align:center;margin-top:14px;font-size:11px;color:#8a9976">Reachmark &middot; Global &middot; {html.escape(host)}</div>
-</div></body></html>"""
-
+</td></tr>
+<tr><td align="center" style="padding:15px 10px 0;font-size:11px;line-height:1.6;color:#858B7D">
+Reachmark &middot; Find potential. Make your mark.<br>{html.escape(host)}
+</td></tr></table></td></tr></table></body></html>"""
 
 def build_outreach_email(lead, link, site, settings, audit=None, locale=None):
     """Return {'subject', 'text', 'html', 'site_url', 'answer_urls'} for one business.
