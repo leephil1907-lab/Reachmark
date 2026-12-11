@@ -62,34 +62,50 @@ def get_base_url():
         return BRAND_PUBLIC_URL
 
 def branded_html(title, text_body, cta_url=None, cta_label=None, base_url=None):
-    # Branded HTML mail matching the site: cream canvas, white card, lime CTA.
+    """Build a responsive, email-client-safe Reachmark notification template."""
     from web.public_url import BRAND_PUBLIC_URL
     base = (base_url or BRAND_PUBLIC_URL).rstrip('/')
     host = html_lib.escape(base.replace('https://', '').replace('http://', ''))
-    # Every value here is plain text supplied by the workspace or a contact.
-    # Escape before the newline-to-<br> conversion so a name or message cannot
-    # inject markup into the branded e-mail.
-    safe = html_lib.escape(str(text_body)).replace('\n', '<br>')
+    safe = html_lib.escape(str(text_body)).replace('\\n', '<br>')
     title = html_lib.escape(str(title))
     foot = html_lib.escape(_t('au.m_foot', locale_now(), email=support_email()))
     cta = ''
     if cta_url:
-        cta = ('<p style="margin:22px 0"><a href="' + html_lib.escape(str(cta_url), quote=True) +
-               '" style="display:inline-block;background:#0f1a0a;color:#d5f268;padding:13px 20px;'
-               'border-radius:8px;text-decoration:none;font-weight:700;font-family:Manrope,Arial,sans-serif">' +
-               html_lib.escape(str(cta_label or '')) + '</a></p>')
-    html = f"""<!doctype html><html><body style="margin:0;background:#eef6d1;font-family:Manrope,Arial,sans-serif;color:#1a2315">
-<div style="max-width:560px;margin:0 auto;padding:28px">
-<div style="background:#ffffff;border:1px solid #e2e7d6;border-radius:16px;padding:28px">
-<div style="margin-bottom:18px"><img src="{base}/static/logo-primary.png" alt="Reachmark" style="height:34px" onerror="this.style.display='none'"><div style="font-weight:800;letter-spacing:-0.5px;font-size:18px;color:#0f1a0a">Reachmark</div><div style="font-size:11px;letter-spacing:1.2px;color:#8c9c77">FIND POTENTIAL · MAKE YOUR MARK</div></div>
-<h1 style="margin:8px 0 10px;font-size:20px;letter-spacing:-0.5px;color:#0f1a0a">{title}</h1>
-<div style="line-height:1.7;color:#33402a;font-size:14px">{safe}</div>
+        safe_url = html_lib.escape(str(cta_url), quote=True)
+        safe_label = html_lib.escape(str(cta_label or 'Continue'))
+        cta = (
+            '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" '
+            'style="border-collapse:collapse;margin:24px 0 8px"><tr><td align="left">'
+            '<table role="presentation" cellspacing="0" cellpadding="0" border="0" '
+            'style="border-collapse:separate"><tr><td bgcolor="#20251F" align="center" '
+            'style="border-radius:9px">'
+            '<a href="' + safe_url + '" style="display:block;box-sizing:border-box;padding:14px 22px;'
+            'font-family:Arial,sans-serif;font-size:15px;line-height:20px;font-weight:700;'
+            'color:#D5F268;text-decoration:none;text-align:center;white-space:normal;'
+            'overflow-wrap:anywhere">' + safe_label + '</a>'
+            '</td></tr></table></td></tr></table>'
+        )
+    return f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="x-apple-disable-message-reformatting"><title>{title}</title></head>
+<body style="margin:0;padding:0;background:#F5F5EF;color:#20251F;font-family:Arial,Helvetica,sans-serif">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#F5F5EF" style="border-collapse:collapse">
+<tr><td align="center" style="padding:28px 14px">
+<table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:600px;border-collapse:separate">
+<tr><td bgcolor="#FFFFFF" style="padding:30px 28px;border:1px solid #E5E8DD;border-radius:16px">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"><tr><td style="padding:0 0 22px">
+<img src="{base}/static/logo-primary.png" width="156" alt="Reachmark" style="display:block;width:156px;max-width:100%;height:auto;border:0;outline:none;text-decoration:none">
+</td></tr></table>
+<div style="height:1px;background:#E9EDE2;line-height:1px;font-size:1px">&nbsp;</div>
+<h1 style="margin:22px 0 12px;font-family:Arial,Helvetica,sans-serif;font-size:22px;line-height:1.3;letter-spacing:-.3px;color:#20251F">{title}</h1>
+<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.75;color:#424A3D;overflow-wrap:anywhere">{safe}</div>
 {cta}
-<div style="margin-top:22px;padding-top:16px;border-top:1px solid #eef1e4;font-size:12px;color:#8a9976">{foot}</div>
-</div>
-<div style="text-align:center;margin-top:14px;font-size:11px;color:#8a9976">Reachmark · Global · {host}</div>
-</div></body></html>"""
-    return html
+<div style="margin-top:26px;padding-top:18px;border-top:1px solid #E9EDE2;font-size:12px;line-height:1.7;color:#69715F">{foot}</div>
+</td></tr>
+<tr><td align="center" style="padding:16px 10px 0;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:1.6;color:#858B7D">
+Reachmark &middot; Find potential. Make your mark.<br>{host}
+</td></tr></table>
+</td></tr></table></body></html>"""
 
 def send_branded(to_email, subject, text_body, html_title=None, cta_url=None, cta_label=None, db=None):
     """Try SMTP; on missing config or failure, queue to mail_outbox for owner review. Returns (sent:bool, outbox_id)."""
