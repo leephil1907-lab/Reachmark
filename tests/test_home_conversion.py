@@ -63,7 +63,7 @@ class HomeConversionTests(unittest.TestCase):
         self.assertIn('Read our Google reviews', page)
         self.assertNotIn('hx-google-score', page)
 
-    def test_single_check_is_singular_and_keeps_the_google_link(self):
+    def test_public_counter_is_not_shown_and_google_link_remains(self):
         pulse = {
             'library': {'reviews': 10, 'sectors': 10},
             'checks': 1, 'reports': 0, 'published': 0, 'rating': None,
@@ -72,9 +72,9 @@ class HomeConversionTests(unittest.TestCase):
         with patch.object(google_places_reviews, 'public_data', return_value=EMPTY), \
                 patch.object(module, 'public_pulse', return_value=pulse):
             page = self.client.get('/').get_data(as_text=True)
-        self.assertIn('1 free site check run', page)
+        self.assertNotIn('free site check run', page.lower())
+        self.assertNotIn('free site checks run', page.lower())
         self.assertIn('Read our Google reviews', page)
-        self.assertNotIn('1 free site checks run', page)
 
     def test_second_cta_catches_the_no_website_segment(self):
         page = self.page(EMPTY)
@@ -87,6 +87,16 @@ class HomeConversionTests(unittest.TestCase):
         self.assertIn('Example finding', page)
         self.assertIn('examples, not client results', page)
         self.assertNotIn('proven results', page.lower())
+
+    def test_homepage_targets_business_owners_and_has_slim_navigation(self):
+        page = self.page(EMPTY)
+        self.assertIn('service businesses', page.lower())
+        self.assertIn('href="/review"', page)
+        self.assertIn('href="/showcase"', page)
+        self.assertIn('href="/pricing"', page)
+        self.assertIn('href="/about"', page)
+        self.assertNotIn('>Platform</a>', page)
+        self.assertNotIn('>Services</a>', page)
 
     def test_paid_entry_and_studio_prices_are_visible(self):
         page = self.page(EMPTY)
