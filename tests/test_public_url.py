@@ -43,7 +43,7 @@ class PublicUrlTests(unittest.TestCase):
             self.assertEqual(whatsapp_url(), '')
         with patch.dict(os.environ, {}, clear=False):
             os.environ.pop('WHATSAPP_URL', None)
-            self.assertEqual(whatsapp_url(), 'https://wa.me/14473227700')
+            self.assertEqual(whatsapp_url(), '')
 
     def test_railway_is_ephemeral(self):
         self.assertTrue(is_ephemeral_public_url('https://reachmark-production.up.railway.app'))
