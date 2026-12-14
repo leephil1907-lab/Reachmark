@@ -55,8 +55,7 @@
               <span class="hx-google-go" aria-hidden="true">↗</span>
             </a>
             {% else %}
-            {% if pulse.checks %}<span class="hx-check">{% if pulse.checks == 1 %}{{ t('home.hx_checks_one') }}{% else %}{{ t('home.hx_checks', n=pulse.checks) }}{% endif %}</span>{% endif %}
-            <a class="hx-google hx-google--plain" href="https://share.google/Nt8yNTpGW2DX4ExQH" target="_blank" rel="noopener noreferrer">{{ t('home.hx_google_link') }} <span aria-hidden="true">↗</span></a>
+                        <a class="hx-google hx-google--plain" href="https://share.google/Nt8yNTpGW2DX4ExQH" target="_blank" rel="noopener noreferrer">{{ t('home.hx_google_link') }} <span aria-hidden="true">↗</span></a>
             {% endif %}
             {% if not client_logged_in %}
             <a class="hx-no-site" href="/enquire?plan=build">{{ t('home.hx_no_site') }} <span aria-hidden="true">→</span></a>
