@@ -97,6 +97,8 @@ class HomeConversionTests(unittest.TestCase):
         self.assertIn('href="/about"', page)
         self.assertNotIn('>Platform</a>', page)
         self.assertNotIn('>Services</a>', page)
+        self.assertNotIn('nonce-only scripts', page.lower())
+        self.assertNotIn('rm-log-col', page)
 
     def test_paid_entry_and_studio_prices_are_visible(self):
         page = self.page(EMPTY)
