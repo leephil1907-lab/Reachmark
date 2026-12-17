@@ -81,7 +81,7 @@ class OutreachCopyTests(unittest.TestCase):
         mail = self._email({'agency': 'Reachmark', 'sender_name': 'Ernest Micheal',
                             'public_base_url': 'https://reachmarkdigital.xyz'})
         self.assertIn("I'm Ernest Micheal from Reachmark", mail['text'])
-        self.assertIn('<li', mail['html'])
+        self.assertIn('&#8226;', mail['html'])  # HTML email uses table-based bullets for inbox compatibility
 
     def test_live_site_gets_a_refresh_intro(self):
         lead = {'name': 'Kili', 'category': 'Restaurant', 'website': 'https://kili.example', 'status': 'HAS_WEBSITE'}
