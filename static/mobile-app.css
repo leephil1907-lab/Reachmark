@@ -287,3 +287,46 @@ img, svg, canvas, video { max-width: 100%; }
     border-bottom-color: rgba(213, 242, 104, .1);
   }
 }
+
+/* The same overflow menu remains usable on compact tablets as well as phones. */
+@media (min-width: 641px) and (max-width: 1000px) {
+  .sidebar .nav-more { display: block; position: relative; }
+  .sidebar .nav-more > .nav-group { display: none !important; }
+  .sidebar .nav-more[open] > .nav-group {
+    position: fixed;
+    left: 88px;
+    top: 16px;
+    bottom: 16px;
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(150px, 1fr));
+    align-content: start;
+    gap: 8px;
+    width: min(440px, calc(100vw - 110px));
+    max-height: calc(100svh - 32px);
+    overflow: auto;
+    padding: 14px;
+    background: #1a2118;
+    border: 1px solid rgba(213, 242, 104, .2);
+    border-radius: 16px;
+    box-shadow: 0 18px 50px rgba(0,0,0,.32);
+    z-index: 60;
+  }
+  .sidebar .nav-more[open] .nav {
+    display: flex !important;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    width: 100%;
+    min-height: 44px;
+    padding: 9px 10px !important;
+    gap: 9px;
+    font: 600 11px/1.25 Manrope, sans-serif !important;
+    color: #e7eedd;
+    white-space: normal;
+  }
+  .sidebar .nav-more[open] .nav > span {
+    flex: 0 0 22px;
+    width: 22px;
+    height: 22px;
+  }
+}
