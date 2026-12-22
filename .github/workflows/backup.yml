@@ -1,43 +1,76 @@
 name: Off-host database backup
 
-# The production database is one SQLite file on a Railway volume. A snapshot on
-# that same volume is not a backup, so this schedule asks the deployed app to run
-# scripts/backup.py, which verifies the snapshot and pushes it to restic.
+# The production database is one SQLite file on a Render persistent disk.
+# A snapshot on that disk is not an off-host backup. The app creates and
+# verifies the snapshot, then uploads it to the configured restic repository.
 #
-# Required repository configuration:
-#   secrets.CRON_SECRET                 same value as the service's CRON_SECRET
-#   vars.PRODUCTION_URL                 https://reachmarkdigital.xyz
-#   service env RESTIC_REPOSITORY + RESTIC_PASSWORD (and provider credentials)
+# Required configuration:
+#   GitHub Actions secret: CRON_SECRET (same value as the Render service)
+#   Optional GitHub Actions variable: PRODUCTION_URL (defaults to the public URL)
+#   Render service environment: RESTIC_REPOSITORY, RESTIC_PASSWORD, and the
+#     credentials required by the selected restic backend (for example S3/R2).
 #
-# The job is skipped until PRODUCTION_URL and CRON_SECRET exist, so a fork does
-# not fail every night.
+# Do not silently skip backups when configuration is missing: fail with a
+# precise setup error so an unattended backup gap is visible.
 
 on:
   schedule:
     - cron: '17 2 * * *'
   workflow_dispatch:
+    inputs:
+      production_url:
+        description: "HTTPS production URL (defaults to Reachmark)"
+        required: false
+        default: "https://reachmarkdigital.xyz"
 
 permissions:
   contents: read
 
+concurrency:
+  group: reachmark-off-host-backup
+  cancel-in-progress: false
+
 jobs:
   backup:
-    if: ${{ vars.PRODUCTION_URL != '' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - name: Ask the production app to take and ship a backup
+      - name: Validate backup trigger configuration
         env:
-          URL: ${{ vars.PRODUCTION_URL }}
+          URL: ${{ github.event.inputs.production_url || vars.PRODUCTION_URL || 'https://reachmarkdigital.xyz' }}
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
         run: |
           set -euo pipefail
-          if [ -z "$CRON_SECRET" ]; then echo 'CRON_SECRET not configured; skipping.'; exit 0; fi
+          case "$URL" in
+            https://*) ;;
+            *) echo "::error::PRODUCTION_URL must be an HTTPS URL."; exit 1 ;;
+          esac
+          if [ -z "$CRON_SECRET" ]; then
+            echo "::error::GitHub Actions secret CRON_SECRET is missing. Add the same value configured as CRON_SECRET on the Render service."
+            exit 1
+          fi
+          echo "BACKUP_URL=${URL%/}" >> "$GITHUB_ENV"
+
+      - name: Ask the production app to take and ship a backup
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          set -euo pipefail
           code=$(curl --silent --show-error --output /tmp/backup.json --write-out '%{http_code}' \
             --request POST \
             --header "X-Cron-Secret: $CRON_SECRET" \
             --max-time 30 \
-            "${URL%/}/api/cron/backup")
+            "$BACKUP_URL/api/cron/backup")
+          if [ "$code" != "202" ]; then
+            echo "::error::Backup trigger failed with HTTP $code. Check Render RESTIC_REPOSITORY, RESTIC_PASSWORD, and backend credentials."
+            cat /tmp/backup.json
+            exit 1
+          fi
           cat /tmp/backup.json
-          test "$code" = "202" || { echo "Backup trigger failed with HTTP $code"; exit 1; }
+
       - name: Record the trigger
-        run: echo "Backup started. Verify restic snapshots and backup age in /admin/health." >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          {
+            echo "Backup trigger accepted by production."
+            echo "Verify the encrypted off-host snapshot and backup age in /admin/health."
+          } >> "$GITHUB_STEP_SUMMARY"
