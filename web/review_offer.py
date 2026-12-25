@@ -386,3 +386,6 @@ def register_review_offer(app, db, now, log):
                                base=_base(), support_email='support@reachmarkdigital.xyz',
                                rows=[dict(l, severity=severity_for(l.get('weight')))
                                      for l in (payload.get('leaks') or [])])
+
+    from web.leak_index import register_leak_index
+    register_leak_index(app, db)
