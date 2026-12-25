@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ seo.title }}</title>
+<meta name="description" content="{{ seo.description }}">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="{{ seo.canonical }}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Reachmark">
+<meta property="og:title" content="{{ seo.title }}">
+<meta property="og:description" content="{{ seo.description }}">
+<meta property="og:url" content="{{ seo.canonical }}">
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/fonts.css">
+<link rel="stylesheet" href="/static/header.css">
+<link rel="stylesheet" href="/static/motion.css">
+<link rel="stylesheet" href="/static/xdesign.css">
+<link rel="stylesheet" href="/static/leak-index.css">
+{% include '_theme_head.html' %}
+</head>
+<body class="x-site rm-leak-index">
+{% include 'header-public.html' %}
+<main>
+  <section class="li-hero">
+    <div class="li-wrap">
+      <p class="li-kicker">Reachmark Digital · Public research</p>
+      <h1>Lagos &amp; Remote<br><em>Website Leak Index.</em></h1>
+      <p class="li-intro">A running view of recurring website issues found in completed, readable audits. Every count comes from an actual observation—not a sample business or a made-up case study.</p>
+      <div class="li-proof"><span>Measured pages only</span><span>Names and domains withheld</span><span>Small cohorts suppressed</span></div>
+    </div>
+  </section>
+  <section class="li-content li-wrap">
+    <div class="li-heading">
+      <div><p class="li-kicker">The evidence, aggregated</p><h2>What the audits are finding.</h2></div>
+      <a class="li-cta" href="/review">Review your website <span aria-hidden="true">↗</span></a>
+    </div>
+    {% if index.has_data %}
+      <p class="li-total"><strong>{{ index.total }}</strong> audited websites across publishable groups. A group appears only after at least {{ index.minimum }} distinct websites have been checked successfully.</p>
+      <div class="li-groups">
+        {% for cohort in index.cohorts %}
+        <article class="li-card">
+          <div class="li-card-head"><div><p class="li-kicker">Audit cohort</p><h3>{{ cohort.label }}</h3></div><strong class="li-count">{{ cohort.sites }}</strong></div>
+          <p class="li-card-sub">Distinct websites with a completed, readable audit{% if cohort.checked %} · latest check {{ cohort.checked }}{% endif %}</p>
+          {% if cohort.issues %}
+          <h4>Recurring observed issues</h4>
+          <ol class="li-issues">{% for issue in cohort.issues %}<li><span>{{ issue.title }}</span><b>{{ issue.count }}</b></li>{% endfor %}</ol>
+          {% else %}
+          <p class="li-empty">No issue category has reached the publication threshold in this group.</p>
+          {% endif %}
+        </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="li-empty-state">
+        <span class="li-state-mark">—</span>
+        <h3>No publishable audit cohort yet.</h3>
+        <p>The index will show real counts when at least {{ index.minimum }} distinct websites in a location group have completed a readable audit. Until then, it stays empty rather than filling the page with invented examples.</p>
+        <a class="li-cta" href="/review">Run a free website review <span aria-hidden="true">↗</span></a>
+      </div>
+    {% endif %}
+    <section class="li-method">
+      <p class="li-kicker">How this index works</p>
+      <h2>One website. One latest successful check.</h2>
+      <p>We use the latest successful stored audit for each website. Blocked, unreadable, failed, and incomplete checks are excluded. Lagos is based on the location saved with the audited business; other recorded locations are grouped as remote. Public review requests that do not record a location stay in a separate unlocated group.</p>
+      <p>Only aggregate issue counts are published, and issue categories with fewer than three observations are hidden. Business names, domains, contact details, report links, and raw evidence are not displayed. Findings describe what the audit could read at that time; they are not a revenue estimate or a claim about a business today.</p>
+      <p class="li-source">Source: Reachmark completed audit records. Updated when the page is requested.</p>
+    </section>
+  </section>
+  <section class="li-bottom"><div class="li-wrap"><div><p class="li-kicker">Want your own evidence?</p><h2>Find the leaks on your website.</h2><p>Run the same public-page check used to build this index.</p></div><a class="li-cta" href="/review">Start a free review <span aria-hidden="true">↗</span></a></div></section>
+</main>
+{% include 'footer-public.html' %}
+<script src="/static/theme.js" defer></script>
+<script src="/static/motion.js" defer></script>
+<script src="/static/pwa.js" defer></script>
+</body>
+</html>
