@@ -12,7 +12,7 @@ BRAND_PUBLIC_URL = 'https://reachmarkdigital.xyz'
 BRAND_SUPPORT_EMAIL = 'support@reachmarkdigital.xyz'
 SEO_HOME_TITLE = 'Reachmark Digital | Website Audits and SEO for Business Growth'
 SEO_HOME_DESCRIPTION = (
-    'Reachmark Digital helps designers, freelancers, and agencies uncover website SEO and usability issues, discover business growth opportunities, and create evidence-backed reports with actionable recommendations.'
+    'Free website reviews for service-business owners. See what is costing your business enquiries, with evidence and a clear priority list of what to fix first.'
 )
 SEO_HOME_KEYWORDS = 'Reachmark, Reachmark Digital, website audit, SEO analysis, website usability, digital growth opportunities, Digital Opportunity Report'
 # Search Console HTML-tag tokens. First token is reachmarkdigital.xyz (2026-10-08).
@@ -160,7 +160,7 @@ def whatsapp_url():
     if raw.lower() in ('0', 'off', 'none', 'false'):
         return ''
     if not raw:
-        raw = 'https://wa.me/14473227700'
+        return ''
     if raw.startswith(('https://wa.me/', 'https://api.whatsapp.com/send')):
         return raw.split()[0][:200]
     digits = re.sub(r'\D', '', raw)
