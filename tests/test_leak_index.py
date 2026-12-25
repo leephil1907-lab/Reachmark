@@ -65,7 +65,9 @@ class LeakIndexTests(unittest.TestCase):
         self.add_site(2, 'Lagos')
         self.add_site(3, 'Lagos', issue='missing_title')
         result = collect_index(self.db)
-        self.assertFalse(result['has_data'])
+        self.assertTrue(result['has_data'])
+        self.assertEqual(result['cohorts'][0]['sites'], 3)
+        self.assertEqual(result['cohorts'][0]['issues'], [])
 
     def test_public_review_scans_are_unlocated_and_deduplicated(self):
         for n in range(1, 4):
